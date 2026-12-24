@@ -45,6 +45,11 @@
 | SRS_Sm_00008 | 骨架请求队列按到达顺序出队（满则丢弃、计数并回 E_NOT_OK）；接口版本不符回 E_WRONG_INTERFACE_VERSION；SendResponse 对 fire-and-forget 请求不发报文；未提供或未登记时 CORE_E_NOT_ALLOWED | `sm_request`、`sm_reject`、`sm_queue` |
 | SRS_Sm_00009 | 骨架按客户端列表发送通知（请求号 = 客户端号 << 16）；AddClient 幂等、满了 CORE_E_RESOURCE_UNAVAILABLE；RemoveClient 后不再收到 | `sm_event` |
 | SRS_Sm_00010 | 绑定可选安装保护/校验钩子：发送前对整条序列化报文追加认证器，接收时先校验并剥离再分发；校验失败返回钩子的结果且不分发；钩子必须成对安装，置空即移除 | `secoc_binding` |
+| SRS_Sm_00011 | 绑定可选安装访问钩子并记录属主进程号：发送前和接收分发前各询问一次，钩子拒绝则 CORE_E_NOT_ALLOWED，报文不发出、不分发；置空即移除 | `iam_hook` |
+| SRS_Iam_00001 | 规则表按进程、资源、权限位存放；初始化安装配置规则（权限位为零的跳过），表满 CORE_E_RESOURCE_UNAVAILABLE | `iam_rules` |
+| SRS_Iam_00002 | Check 要求请求的权限位全部被同一规则持有，否则 CORE_E_NOT_ALLOWED 并累计拒绝数（供 IdsM 轮询）；可读进程对资源的权限位 | `iam_rules` |
+| SRS_Iam_00003 | 运行时可授权（并入已有规则或新建）和撤销（删位，无位的规则删除；无规则 CORE_E_NOT_FOUND） | `iam_rules` |
+| SRS_Iam_00004 | `Iam_SmAccess` 作为 Sm 访问钩子：资源 = 服务号与去掉事件位的方法/事件号，请求与响应要 INVOKE，通知要 NOTIFY | `iam_hook` |
 | SRS_SomeIpSd_00001 | 一个代理（Agent）同时承担服务端和客户端角色；传输是单个发送回调，收到的报文交给 Receive；对象和全部表由调用方静态分配 | `sd_offer`、`sd_discover` |
 | SRS_SomeIpSd_00002 | 代理写入自身的 IPv4 地址、服务发现端口和服务端口，发出的 Offer 和 Subscribe 据此携带端点选项 | `sd_offer`、`sd_discover` |
 | SRS_SomeIpSd_00003 | 收到带组播选项的订阅确认后，把组播地址和端口交给登记的回调 | `sd_discover` |

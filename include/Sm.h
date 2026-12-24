@@ -395,6 +395,39 @@ Core_ErrorType Sm_SkeletonNotify(Sm_SkeletonType * skeleton, uint16_t eventId, c
 uint32_t Sm_SkeletonGetDroppedCount(const Sm_SkeletonType * skeleton);
 
 /**
+ * @brief Installs an access hook on a binding.
+ * @description Every message the binding sends or receives is handed to
+ *              the hook with the process of the binding, the service and
+ *              method or event id and the permission it needs. A denied
+ *              message is dropped: not sent, not delivered, and the call
+ *              that carried it returns CORE_E_NOT_ALLOWED. Iam provides the
+ *              hook; NULL removes it.
+ * @param binding Binding to guard. Must not be NULL.
+ * @param access Hook of the access control. May be NULL.
+ * @param context Handed to access. May be NULL.
+ * @return CORE_E_OK, CORE_E_INVALID_ARG.
+ * @serviceId 0x29
+ * @reentrant FALSE
+ * @isr FALSE
+ * @srs SRS_Sm_00011
+ */
+Core_ErrorType Sm_BindingSetAccess(Sm_BindingType * binding, Sm_AccessCheckType access, void * context);
+
+/**
+ * @brief Sets the process that owns a binding.
+ * @description The access hook receives this id for every message of the
+ *              binding. The default is 0.
+ * @param binding Binding. Must not be NULL.
+ * @param process Process id.
+ * @return CORE_E_OK, CORE_E_INVALID_ARG.
+ * @serviceId 0x2a
+ * @reentrant FALSE
+ * @isr FALSE
+ * @srs SRS_Sm_00011
+ */
+Core_ErrorType Sm_BindingSetProcess(Sm_BindingType * binding, uint16_t process);
+
+/**
  * @brief Installs message protection on a binding.
  * @description Both hooks receive securityContext. A NULL pair removes the
  *              protection. A protected binding protects every message it
