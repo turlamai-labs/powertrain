@@ -9,7 +9,7 @@
  *   id, notifications by the subscription state. Messages are serialized
  *   with SomeIp into a stack buffer and passed to the transport callback.
  * @srs SRS_Sm_00002, SRS_Sm_00003, SRS_Sm_00004, SRS_Sm_00005,
- *      SRS_Sm_00006, SRS_Sm_00007, SRS_Sm_00008, SRS_Sm_00009
+ *      SRS_Sm_00006, SRS_Sm_00007, SRS_Sm_00008, SRS_Sm_00009, SRS_Sm_00010
  * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
  * @author ren.ji
  * @version 0.1.0
@@ -45,12 +45,27 @@ static Core_ErrorType Sm_send(Sm_BindingType * binding, SomeIp_HeaderType * head
                               uint32_t length)
 {
     uint8_t message[SM_MESSAGE_MAX_SIZE];
+    uint8_t secured[SM_MESSAGE_MAX_SIZE + SM_SECURITY_EXTRA];
+    const uint8_t * outgoing = message;
+    uint32_t outgoingLength = 0U;
     uint32_t written = 0U;
     Core_ErrorType result = SomeIp_SerializeMessage(header, payload, length, message, sizeof(message), &written);
 
     if (result != CORE_E_OK)
     {
         result = CORE_E_COMMUNICATION_ERROR;
+    }
+    else if (binding->protect != NULL)
+    {
+        /* The protection appends its authenticator to the whole message. */
+        outgoing = secured;
+        result = binding->protect(binding->securityContext, message, written, secured, sizeof(secured),
+                                  &outgoingLength);
+        if (result == CORE_E_OK)
+        {
+            result = (binding->send(binding->context, outgoing, outgoingLength) == CORE_E_OK) ? CORE_E_OK
+                                                                                               : CORE_E_COMMUNICATION_ERROR;
+        }
     }
     else if (binding->send(binding->context, message, written) != CORE_E_OK)
     {
@@ -372,44 +387,73 @@ static Core_ErrorType Sm_deliverNotification(Sm_BindingType * binding, const Som
     return result;
 }
 
-Core_ErrorType Sm_BindingReceive(Sm_BindingType * binding, const uint8_t * data, uint32_t length)
+/**
+ * @brief Dispatches one message that already passed the protection check.
+ * @param binding Binding that received the message. Must not be NULL.
+ * @param data Whole serialized message. Must not be NULL.
+ * @param length Bytes.
+ * @return CORE_E_OK, CORE_E_STATE_VIOLATION for a malformed message,
+ *         CORE_E_NOT_FOUND when nobody handles it.
+ */
+static Core_ErrorType Sm_BindingReceivePlain(Sm_BindingType * binding, const uint8_t * data, uint32_t length)
 {
     Core_ErrorType result;
     SomeIp_HeaderType header;
     const uint8_t * payload = NULL;
     uint32_t payloadLength = 0U;
 
+    result = SomeIp_DeserializeMessage(data, length, &header, &payload, &payloadLength);
+    if (result == CORE_E_OK)
+    {
+        switch (header.messageType)
+        {
+            case SOMEIP_MESSAGE_REQUEST:
+            case SOMEIP_MESSAGE_REQUEST_NO_RETURN:
+                result = Sm_deliverRequest(binding, &header, payload, payloadLength);
+                break;
+            case SOMEIP_MESSAGE_RESPONSE:
+            case SOMEIP_MESSAGE_ERROR:
+                result = Sm_deliverResponse(binding, &header, payload, payloadLength);
+                break;
+            case SOMEIP_MESSAGE_NOTIFICATION:
+                result = Sm_deliverNotification(binding, &header, payload, payloadLength);
+                break;
+            default:
+                result = CORE_E_STATE_VIOLATION;
+                break;
+        }
+    }
+    else
+    {
+        result = CORE_E_STATE_VIOLATION;
+    }
+
+    return result;
+}
+
+Core_ErrorType Sm_BindingReceive(Sm_BindingType * binding, const uint8_t * data, uint32_t length)
+{
+    Core_ErrorType result;
+
     if ((binding == NULL) || (data == NULL))
     {
         result = CORE_E_INVALID_ARG;
     }
-    else
+    else if (binding->verify != NULL)
     {
-        result = SomeIp_DeserializeMessage(data, length, &header, &payload, &payloadLength);
+        /* A protected binding hands back only messages that passed the check. */
+        uint8_t inner[SM_MESSAGE_MAX_SIZE];
+        uint32_t innerLength = 0U;
+
+        result = binding->verify(binding->securityContext, data, length, inner, sizeof(inner), &innerLength);
         if (result == CORE_E_OK)
         {
-            switch (header.messageType)
-            {
-                case SOMEIP_MESSAGE_REQUEST:
-                case SOMEIP_MESSAGE_REQUEST_NO_RETURN:
-                    result = Sm_deliverRequest(binding, &header, payload, payloadLength);
-                    break;
-                case SOMEIP_MESSAGE_RESPONSE:
-                case SOMEIP_MESSAGE_ERROR:
-                    result = Sm_deliverResponse(binding, &header, payload, payloadLength);
-                    break;
-                case SOMEIP_MESSAGE_NOTIFICATION:
-                    result = Sm_deliverNotification(binding, &header, payload, payloadLength);
-                    break;
-                default:
-                    result = CORE_E_STATE_VIOLATION;
-                    break;
-            }
+            result = Sm_BindingReceivePlain(binding, inner, innerLength);
         }
-        else
-        {
-            result = CORE_E_STATE_VIOLATION;
-        }
+    }
+    else
+    {
+        result = Sm_BindingReceivePlain(binding, data, length);
     }
 
     return result;
@@ -1076,4 +1120,29 @@ Core_ErrorType Sm_SkeletonNotify(Sm_SkeletonType * skeleton, uint16_t eventId, c
 uint32_t Sm_SkeletonGetDroppedCount(const Sm_SkeletonType * skeleton)
 {
     return (skeleton == NULL) ? 0U : skeleton->dropped;
+}
+
+Core_ErrorType Sm_BindingSetSecurity(Sm_BindingType * binding, Sm_SecurityProtectType protect,
+                                     Sm_SecurityVerifyType verify, void * securityContext)
+{
+    Core_ErrorType result;
+
+    if (binding == NULL)
+    {
+        result = CORE_E_INVALID_ARG;
+    }
+    else if ((protect == NULL) != (verify == NULL))
+    {
+        /* Protecting one direction only would make the peer unable to talk. */
+        result = CORE_E_INVALID_ARG;
+    }
+    else
+    {
+        binding->protect = protect;
+        binding->verify = verify;
+        binding->securityContext = securityContext;
+        result = CORE_E_OK;
+    }
+
+    return result;
 }
