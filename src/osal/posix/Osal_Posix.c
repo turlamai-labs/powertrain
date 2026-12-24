@@ -27,6 +27,7 @@
 /* Milliseconds per second and nanoseconds per millisecond. */
 #define OSAL_MS_PER_SEC 1000U
 #define OSAL_NS_PER_MS 1000000L
+#define OSAL_NS_PER_SEC 1000000000ULL
 
 /**
  * @brief Copies a thread name into the fixed buffer of a control block.
@@ -287,6 +288,16 @@ Core_ErrorType Osal_ConditionDestroy(Osal_ConditionType *condition)
     return result;
 }
 
+/**
+ * @brief Converts a timespec to nanoseconds.
+ * @param now Time to convert. Must not be NULL.
+ * @return Nanoseconds.
+ */
+static uint64_t osal_nanoseconds(const struct timespec *now)
+{
+    return ((uint64_t)now->tv_sec * OSAL_NS_PER_SEC) + (uint64_t)now->tv_nsec;
+}
+
 Core_ErrorType Osal_ClockGetMs(uint64_t *nowMs)
 {
     Core_ErrorType result = CORE_E_OK;
@@ -326,6 +337,57 @@ Core_ErrorType Osal_SleepMs(uint32_t durationMs)
     }
 
     return CORE_E_OK;
+}
+
+Core_ErrorType Osal_ClockGetNs(uint64_t *nowNs)
+{
+    Core_ErrorType result = CORE_E_OK;
+
+    if (nowNs == NULL)
+    {
+        result = CORE_E_INVALID_ARG;
+    }
+    else
+    {
+        struct timespec now;
+        if (clock_gettime(CLOCK_MONOTONIC, &now) != 0)
+        {
+            result = CORE_E_NOT_OK;
+        }
+        else
+        {
+            *nowNs = osal_nanoseconds(&now);
+        }
+    }
+
+    return result;
+}
+
+Core_ErrorType Osal_SleepUntilNs(uint64_t targetNs)
+{
+    struct timespec target;
+    Core_ErrorType result = CORE_E_OK;
+
+    if (clock_gettime(CLOCK_MONOTONIC, &target) != 0)
+    {
+        result = CORE_E_NOT_OK;
+    }
+    else
+    {
+        /* Sleep the remaining time and re-read the clock: a late wake-up, a
+         * signal or an early return all converge on the absolute target. */
+        while (osal_nanoseconds(&target) < targetNs)
+        {
+            const uint64_t remaining = targetNs - osal_nanoseconds(&target);
+
+            target.tv_sec = (time_t)(remaining / OSAL_NS_PER_SEC);
+            target.tv_nsec = (long)(remaining % OSAL_NS_PER_SEC);
+            (void)nanosleep(&target, &target);
+            (void)clock_gettime(CLOCK_MONOTONIC, &target);
+        }
+    }
+
+    return result;
 }
 
 /* Shared memory and atomics. POSIX shared memory is a file in /dev/shm;
