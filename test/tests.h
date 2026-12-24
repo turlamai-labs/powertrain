@@ -17,5 +17,6 @@ int test_log(void);
 int test_ipc(void);
 int test_someip(void);
 int test_sm(void);
+int test_someipsd(void);
 
 #endif /* TESTS_H */
