@@ -18,3 +18,7 @@
 | SRS_Exec_00006 | 可读取功能组当前状态 | `exec_transition` |
 | SRS_Exec_00007 | 机器状态切换遵循 Startup→Running→Restart/Shutdown、Running→Restart/Shutdown、Restart→Startup；Shutdown 为终态 | `exec_machine` |
 | SRS_Exec_00008 | enter 返回错误时功能组回到 Off 并调用 Off 的 enter；未注册回调的功能组只改状态不回调 | `exec_enter_failure`、`exec_no_handler` |
+| SRS_Log_00001 | 栈提供分级日志服务：FATAL 到 VERBOSE 六个等级，带模块名和单调时钟毫秒时间戳，输出到项目提供的 sink | `log_format` |
+| SRS_Log_00002 | 初始化时配置 sink、默认等级和模块名表；空指针、缺失模块名或非法等级被拒绝；初始化前调用任何服务返回 CORE_E_NOT_INITIALIZED | `log_init`、`log_uninitialized` |
+| SRS_Log_00003 | 每个模块可单独设置等级，只影响该模块 | `log_module_level` |
+| SRS_Log_00004 | 低于模块等级的条目被丢弃，其余经 sink 输出；条目在 LOG_ENTRY_MAX_LENGTH 处截断；sink 的失败作为返回值上报 | `log_filter`、`log_truncate`、`log_invalid` |

@@ -37,6 +37,7 @@ find_package(Threads REQUIRED)
 add_library(powertrain_core STATIC
     src/core/Core_Error.c
     src/exec/Exec.c
+    src/service/Log.c
     src/osal/posix/Osal_Posix.c)
 
 target_include_directories(powertrain_core PUBLIC include)
