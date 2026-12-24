@@ -16,6 +16,7 @@ add_executable(powertrain_test
     test_secboot.c
     test_idsm.c
     test_persistency.c
+    test_ucm.c
     test_iam.c)
 
 target_include_directories(powertrain_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/config)

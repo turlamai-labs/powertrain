@@ -42,6 +42,18 @@
 - `Iam_Check` 要求请求的位被同一规则全部持有，否则 CORE_E_NOT_ALLOWED 并累计拒绝数；项目把 `Iam_GetDeniedCount` 作为 IdsM 的轮询传感器。
 - Sm 绑定用 `Sm_BindingSetAccess` 挂上 `Iam_SmAccess` 并用 `Sm_BindingSetProcess` 标明属主进程：发送前和接收分发前各检查一次，被拒的报文不发出、不分发。规则表由 `machining` 从服务清单生成，运行时可用 `Iam_Grant`/`Iam_Revoke` 调整。
 
+### Iam 访问控制
+
+- 规则是一条「进程、资源、权限位」；资源号由各模块拼成：Sm 用服务号（高 16 位）与方法或事件号（低 16 位，去掉事件位），Ipc 用通道号，Dm 用数据标识符。权限位分 READ/WRITE/INVOKE/NOTIFY/SEND/RECEIVE。
+- `Iam_Check` 要求请求的位被同一规则全部持有，否则 CORE_E_NOT_ALLOWED 并累计拒绝数；项目把 `Iam_GetDeniedCount` 作为 IdsM 的轮询传感器。
+- Sm 绑定用 `Sm_BindingSetAccess` 挂上 `Iam_SmAccess` 并用 `Sm_BindingSetProcess` 标明属主进程：发送前和接收分发前各检查一次，被拒的报文不发出、不分发。规则表由 `machining` 从服务清单生成，运行时可用 `Iam_Grant`/`Iam_Revoke` 调整。
+
+### Ucm 更新管理
+
+- 软件包由 `dispatch` 后端签名：头 + 清单（每个组件的编号、槽位、镜像长度和 SHA-256）+ 证书 + 签名。Ucm 加载时用 KeyM 信任锚核对证书，用项目移植接口验签（与 SecBoot 同一条路径），通过后才接受清单。
+- 镜像分块写入：每块先哈希再交给移植接口写到非活动分区；长度超出、写入失败或 SHA-256 不符都判该组件失败并计数（供 IdsM）。Crypto 只有一条哈希流，组件失败或换包时 Ucm 主动释放它。
+- 全部组件校验后 `Ucm_Activate` 让移植接口切换启动槽，状态 ACTIVATED 写入 Persistency；下次启动由 Exec 决定：正常则 `Ucm_Confirm`，失败（如 SecBoot 的 TRIAL 次数用尽）则 `Ucm_Rollback`。MCU 的刷写不在这里：Ucm 把 MCU 镜像经 Sm 交给 chassis 的 FBL，走 chassis 的安全刷新流程。
+
 ### IdsM 入侵检测
 
 - 传感器两种信号：模块主动上报的事件（`IdsM_Report`，如 SecOC 拒绝、KeyM 权限拒绝、Ucm 验签失败）和轮询的计数器（如 `SecOC_GetDropCount`），每拍把增量写入窗口环。
