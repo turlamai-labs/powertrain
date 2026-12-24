@@ -86,3 +86,6 @@
 | SRS_SecBoot_00003 | 镜像按任意分块送入 SHA-256，超过声明长度立即拒绝，Finish 比较哈希与长度（恒定时间）；不符 CORE_E_STATE_VIOLATION 并计数，拒绝数可读 | `secboot_image` |
 | SRS_SecBoot_00004 | 镜像校验通过后 ABL 把槽置为 TRIAL（尝试次数清零），应用启动后由 Exec 确认为 VALID；EMPTY 或 BAD 的槽不能确认 | `secboot_slot` |
 | SRS_SecBoot_00005 | 选择槽：优先尝试次数未达上限的 TRIAL 槽且本次选择计一次（移植层在跳转前持久化），否则选 VALID 槽；BAD、EMPTY 不选，无槽可选 CORE_E_NOT_FOUND 进入恢复模式；ReportFailure 直接置 BAD | `secboot_slot` |
+| SRS_IdsM_00001 | 传感器按编号配置：严重度、阈值、窗口长度（1..IDSM_WINDOW_MAX 拍）、可选的轮询计数回调；编号越界、窗口或阈值非法 CORE_E_OUT_OF_RANGE，重复编号 CORE_E_RESOURCE_UNAVAILABLE | `idsm_init` |
+| SRS_IdsM_00002 | 事件传感器：模块通过 Report 上报一次事件，累加到下一拍；未配置的传感器 CORE_E_NOT_FOUND | `idsm_event` |
+| SRS_IdsM_00003 | MainFunction 每拍把信号增量写入窗口环（上报事件之和或轮询计数器的差值，计数器回退视为复位从零计）；窗口内达到阈值触发一次告警回调（编号、严重度、本次增量），降到阈值的四分之一以下解除；告警总数可读 | `idsm_event`、`idsm_polled` |

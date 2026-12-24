@@ -29,6 +29,11 @@
 - 验签（ECDSA、RSA）不在栈内实现：`SecBoot_PortType.verifySignature` 由项目接 SoC 安全模块；主机测试用桩。
 - 两个槽 A/B：TRIAL 槽每次被选择计一次尝试，超过 `SECBOOT_TRIAL_MAX` 回退到 VALID 槽；`SecBoot_SlotSet/Get` 让移植层把记录持久化。与 chassis 的 FBL 安全启动（issue #4）分工：那边校验 MCU 应用的签名，这边校验 SoC 镜像。
 
+### IdsM 入侵检测
+
+- 传感器两种信号：模块主动上报的事件（`IdsM_Report`，如 SecOC 拒绝、KeyM 权限拒绝、Ucm 验签失败）和轮询的计数器（如 `SecOC_GetDropCount`），每拍把增量写入窗口环。
+- 窗口内增量达到阈值触发一次告警回调（严重度 LOW/MEDIUM/HIGH），降到阈值四分之一以下解除；项目把告警经 SOVD 上报后端，HIGH 级可由项目直接处置。
+
 ## 定位
 
 Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、面向服务通信、存储、诊断、更新和信息安全。它对应 Adaptive AUTOSAR 的功能集群，但不依赖 AP 的工具链和 ARXML：模块按 AP 的分层和命名组织，接口保持可比对，项目通过配置工具 `machining` 生成配置代码和服务接口代码后直接编译。
