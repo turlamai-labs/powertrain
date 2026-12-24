@@ -1,0 +1,25 @@
+/**
+ * @file main.c
+ * @module Test
+ * @brief Entry of the host unit tests.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @author ren.ji
+ * @version 0.1.0
+ * @misra MISRA C:2012 compliant. Deviations: none.
+ */
+#include <stdio.h>
+
+#include "harness.h"
+#include "tests.h"
+
+
+int main(void)
+{
+    (void)test_core();
+    (void)test_osal();
+    (void)test_exec();
+
+    printf("%d failures\n", Test_GetFailures());
+
+    return (Test_GetFailures() == 0) ? 0 : 1;
+}

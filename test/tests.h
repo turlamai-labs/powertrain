@@ -1,0 +1,17 @@
+/**
+ * @file tests.h
+ * @module Test
+ * @brief Entry points of the test suites.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @author ren.ji
+ * @version 0.1.0
+ * @misra MISRA C:2012 compliant. Deviations: none.
+ */
+#ifndef TESTS_H
+#define TESTS_H
+
+int test_core(void);
+int test_osal(void);
+int test_exec(void);
+
+#endif /* TESTS_H */
