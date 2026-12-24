@@ -47,6 +47,7 @@ add_library(powertrain_core STATIC
     src/security/KeyM.c
     src/security/SecBoot.c
     src/security/IdsM.c
+    src/security/Iam.c
     src/osal/posix/Osal_Posix.c)
 
 target_include_directories(powertrain_core PUBLIC include)

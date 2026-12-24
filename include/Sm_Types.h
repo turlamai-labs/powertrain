@@ -98,6 +98,14 @@ typedef Core_ErrorType (*Sm_SecurityProtectType)(void * context, const uint8_t *
 typedef Core_ErrorType (*Sm_SecurityVerifyType)(void * context, const uint8_t * message, uint32_t length,
                                               uint8_t * output, uint32_t outputSize, uint32_t * outputLength);
 
+/** Decides whether the process of a binding may pass a message. */
+typedef Core_ErrorType (*Sm_AccessCheckType)(void * context, uint16_t process, uint16_t service, uint16_t method,
+                                           uint8_t permission);
+
+/** Permissions a binding asks its access hook. */
+#define SM_PERMISSION_INVOKE 0x01U /* Request or reply of a method. */
+#define SM_PERMISSION_NOTIFY 0x02U /* Event notification. */
+
 /** Binding: one transport and the endpoints registered on it. */
 typedef struct Sm_BindingType
 {
@@ -105,6 +113,9 @@ typedef struct Sm_BindingType
     Sm_SecurityProtectType protect; /* Outgoing: append the authenticator. */
     Sm_SecurityVerifyType verify; /* Incoming: check and strip it. */
     void * securityContext; /* Handed to both. */
+    Sm_AccessCheckType access; /* Optional; NULL lets every message pass. */
+    void * accessContext; /* Handed to access. */
+    uint16_t process; /* Process owning this binding. */
     /* Sends one serialized message. Provided by the transport. */
     Core_ErrorType (*send)(void * context, const uint8_t * message, uint32_t length);
     void * context; /* Transport context handed to send. */
