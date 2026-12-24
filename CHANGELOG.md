@@ -17,4 +17,5 @@
 - `Sm`：SOME/IP 服务运行时——一个绑定挂一个传输，代理发调用/收响应/收通知，骨架收请求/发响应/按客户端发通知；按 tick 超时，全部静态分配。
 - `SomeIpSd`：SOME/IP 服务发现——一个代理同时做服务端和客户端，Offer/Find/Subscribe/Ack 四种报文、初始等待/重复/主阶段、按已知客户端地址授权订阅、组播回调；全部静态分配，测试用两个代理和一条虚拟网络对通。
 - `Crypto`：密码服务——密钥槽（用途位、代数）、AES-128-CBC/CMAC/GCM、SHA-256（一次与多段）、HMAC-SHA-256、随机数；算法由一次绑定的引擎表提供，栈内不实现算法。主机参考引擎 `ports/crypto/Crypto_OpenSsl.c` 在安装了 OpenSSL 时编译并用公开向量测试；逻辑测试用桩引擎。
+- `SecOC`：以太网报文保护——整条 SOME/IP 报文后追加 4 字节新鲜值和截断 AES-CMAC，经 `Crypto` 计算；接收端校验 CMAC 并拒绝重放（新鲜值必须更新），拒绝计数可读。`Sm` 绑定新增成对的保护/校验钩子（`Sm_BindingSetSecurity`），`SecOC_Bind` 一步安装。
 - 文档：架构（含与 `chassis` 的分工、信息安全的两半设计、SOVD 与 OTA 的完整链路、产品线划分）、路线（含信息安全、SOVD、更新与远程诊断阶段）、需求、agent 约定。

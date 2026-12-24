@@ -24,6 +24,7 @@ int main(void)
     (void)test_sm();
     (void)test_someipsd();
     (void)test_crypto();
+    (void)test_secoc();
 #ifdef POWERTRAIN_HAVE_OPENSSL
     (void)test_crypto_vectors();
 #endif

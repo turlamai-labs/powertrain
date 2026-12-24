@@ -44,6 +44,7 @@
 | SRS_Sm_00007 | 骨架由服务发现控制 Offered；未提供时的请求回 E_UNKNOWN_SERVICE；StopOffer 清空请求队列和客户端列表 | `sm_reject`、`sm_queue` |
 | SRS_Sm_00008 | 骨架请求队列按到达顺序出队（满则丢弃、计数并回 E_NOT_OK）；接口版本不符回 E_WRONG_INTERFACE_VERSION；SendResponse 对 fire-and-forget 请求不发报文；未提供或未登记时 CORE_E_NOT_ALLOWED | `sm_request`、`sm_reject`、`sm_queue` |
 | SRS_Sm_00009 | 骨架按客户端列表发送通知（请求号 = 客户端号 << 16）；AddClient 幂等、满了 CORE_E_RESOURCE_UNAVAILABLE；RemoveClient 后不再收到 | `sm_event` |
+| SRS_Sm_00010 | 绑定可选安装保护/校验钩子：发送前对整条序列化报文追加认证器，接收时先校验并剥离再分发；校验失败返回钩子的结果且不分发；钩子必须成对安装，置空即移除 | `secoc_binding` |
 | SRS_SomeIpSd_00001 | 一个代理（Agent）同时承担服务端和客户端角色；传输是单个发送回调，收到的报文交给 Receive；对象和全部表由调用方静态分配 | `sd_offer`、`sd_discover` |
 | SRS_SomeIpSd_00002 | 代理写入自身的 IPv4 地址、服务发现端口和服务端口，发出的 Offer 和 Subscribe 据此携带端点选项 | `sd_offer`、`sd_discover` |
 | SRS_SomeIpSd_00003 | 收到带组播选项的订阅确认后，把组播地址和端口交给登记的回调 | `sd_discover` |
@@ -65,3 +66,9 @@
 | SRS_Crypto_00008 | HMAC-SHA-256：任意长度密钥，生成或校验 1..32 字节标签，规则同 CMAC | `crypto_hmac`、`crypto_vectors_hmac` |
 | SRS_Crypto_00009 | 随机数：来自引擎，生成后写入密钥槽（来源 GENERATED，不可导出）；引擎无随机数 CORE_E_NOT_SUPPORTED，失败 CORE_E_COMMUNICATION_ERROR 并清零输出 | `crypto_generate`、`crypto_vectors_hmac` |
 | SRS_Crypto_00010 | 主机参考引擎绑定 OpenSSL（仅主机、安装时编译），公开向量验证：SP 800-38A CBC、RFC 4493 CMAC、GCM 零向量、FIPS 180 SHA-256、RFC 4231 HMAC | `test_crypto_vectors.c` |
+| SRS_SecOC_00001 | 一个实例对应一把 CMAC 密钥和一个认证器长度（1..16 字节，越界 CORE_E_OUT_OF_RANGE）；对象由调用方静态分配，算法经 Crypto 服务调用 | `secoc_init` |
+| SRS_SecOC_00002 | 保护：输出 = 原报文 ‖ 4 字节大端新鲜值（每条递增，从 1 起）‖ 截断 CMAC（覆盖原报文与新鲜值）；输出缓冲不够 CORE_E_RESOURCE_UNAVAILABLE | `secoc_protect` |
+| SRS_SecOC_00003 | 校验：CMAC 不符、长度不足以容纳附加字段或新鲜值不大于上次接受的值均拒绝并计数，返回 CORE_E_STATE_VIOLATION（重放保护）；通过后剥去附加字段输出原报文 | `secoc_verify`、`secoc_binding` |
+| SRS_SecOC_00004 | Sm 绑定可安装一对保护/校验钩子（`Sm_BindingSetSecurity`，只给一个钩子 CORE_E_INVALID_ARG）：发送时追加认证器，接收时先校验再分发，篡改的报文到不了骨架 | `secoc_binding`、`SRS_Sm_00010` |
+| SRS_SecOC_00005 | 发送端复位或计数回绕后，接收端用 `SecOC_SetReceiveFreshness` 下调接受基线；默认只接受严格更新的新鲜值 | `secoc_verify` |
+| SRS_SecOC_00006 | 拒绝计数可读（`SecOC_GetDropCount`），供 Iam/IdsM 作为入侵检测输入 | `secoc_init`、`secoc_verify` |
