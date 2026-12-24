@@ -55,3 +55,13 @@
 | SRS_SomeIpSd_00009 | 报文格式：MessageId 0xFFFF8100、RequestId 0、接口版本 1；负载为标志、16 字节条目（类型、选项数、首选项索引、服务号、实例号、主版本、24 位 TTL、事件组）和选项数组长度及选项；选项为长度 9 的 IPv4 端点（地址、UDP、端口） | `sd_offer`、`sd_discover` |
 | SRS_SomeIpSd_00010 | Receive 校验头（服务号、REQUEST、协议版本、返回码）和条目/选项边界，畸形报文返回 CORE_E_STATE_VIOLATION，不匹配的 Find/Offer 不回答 | `sd_reject`、`sd_invalid` |
 | SRS_SomeIpSd_00011 | MainFunction 每 tick 推进：Offer/Find 阶段定时器、服务端订阅 TTL、客户端 Offer TTL；每 tick 为 10 ms | `sd_offer`、`sd_expiry` |
+| SRS_Crypto_00001 | 服务一次绑定一个引擎函数表（算法来自芯片安全模块或主机库），栈内不实现算法；密钥槽、工作区由调用方静态分配，运行期不分配内存 | `crypto_init`、`tools/check-headers.rkt` |
+| SRS_Crypto_00002 | 密钥槽管理：导入（长度 1..最大值、用途非 0，占用则 CORE_E_RESOURCE_UNAVAILABLE）、生成（需引擎随机数）、复制与导出（需 EXPORT 用途，缓冲区不够 CORE_E_OUT_OF_RANGE）、擦除（代数保留）、查询；槽空 CORE_E_NOT_FOUND，未知槽 CORE_E_OUT_OF_RANGE | `crypto_key`、`crypto_generate` |
+| SRS_Crypto_00003 | AES-128-CBC：整块原位加解密，长度非 16 的倍数 CORE_E_INVALID_ARG；密钥必须 16 字节且带 ENCRYPT/DECRYPT 用途 | `crypto_cbc`、`crypto_vectors_cbc` |
+| SRS_Crypto_00004 | AES-CMAC：生成时按请求长度截断（1..16），校验时比较前缀，恒定时间比较，不符 CORE_E_STATE_VIOLATION；密钥用途 MAC_GENERATE/MAC_VERIFY | `crypto_mac`、`crypto_vectors_cmac` |
+| SRS_Crypto_00005 | AES-128-GCM：IV 1..16 字节，附加重认证数据不加密但认证；解密时标签不符 CORE_E_STATE_VIOLATION | `crypto_gcm`、`crypto_vectors_gcm` |
+| SRS_Crypto_00006 | SHA-256 一次计算；多段哈希运行期间 CORE_E_BUSY | `crypto_hash`、`crypto_vectors_hash` |
+| SRS_Crypto_00007 | 多段 SHA-256：Start 占用唯一上下文，Update/Finish 在上下文外 CORE_E_NOT_ALLOWED，Finish 后上下文释放 | `crypto_hash`、`crypto_vectors_hash` |
+| SRS_Crypto_00008 | HMAC-SHA-256：任意长度密钥，生成或校验 1..32 字节标签，规则同 CMAC | `crypto_hmac`、`crypto_vectors_hmac` |
+| SRS_Crypto_00009 | 随机数：来自引擎，生成后写入密钥槽（来源 GENERATED，不可导出）；引擎无随机数 CORE_E_NOT_SUPPORTED，失败 CORE_E_COMMUNICATION_ERROR 并清零输出 | `crypto_generate`、`crypto_vectors_hmac` |
+| SRS_Crypto_00010 | 主机参考引擎绑定 OpenSSL（仅主机、安装时编译），公开向量验证：SP 800-38A CBC、RFC 4493 CMAC、GCM 零向量、FIPS 180 SHA-256、RFC 4231 HMAC | `test_crypto_vectors.c` |

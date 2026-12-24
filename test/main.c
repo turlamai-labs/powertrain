@@ -23,6 +23,10 @@ int main(void)
     (void)test_someip();
     (void)test_sm();
     (void)test_someipsd();
+    (void)test_crypto();
+#ifdef POWERTRAIN_HAVE_OPENSSL
+    (void)test_crypto_vectors();
+#endif
 
     printf("%d failures\n", Test_GetFailures());
 

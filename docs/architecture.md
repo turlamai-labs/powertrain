@@ -1,3 +1,10 @@
+
+### Crypto 接口约定（两仓相同）
+
+- 操作按密钥槽进行，调用方不直接拿密钥参与运算：`AesCbc`（整块，填充由调用方负责）、`AesCmac`（生成或校验，标签可截断到 1..16 字节）、`AesGcm`（加密认证，附加重认证数据）、`Sha256`（一次或分段）、`HmacSha256`、`RandomGenerate`。非对称验签（ECDSA、RSA）由 `KeyM` 之后的扩展项加入同一张引擎表。
+- 密钥槽带用途位：加密、解密、MAC 生成、MAC 校验、导出、派生；每次变化递增代数（generation），擦除后代数保留。导入、生成、复制、导出、擦除、查询六个操作两仓同名。
+- 返回码：校验失败 `CORE_E_STATE_VIOLATION`（与 chassis 的 `CRYPTO_E_VERIFICATION_FAILED` 对应），槽空 `CORE_E_NOT_FOUND`，用途不符 `CORE_E_NOT_ALLOWED`，引擎缺算法 `CORE_E_NOT_SUPPORTED`，标签比较恒定时间。
+- 引擎是一次绑定的函数表（CBC、CMAC、GCM、SHA-256 三步、HMAC、随机数及其上下文大小），算法实现不在栈内：项目移植接芯片安全模块；主机上提供 `ports/crypto/Crypto_OpenSsl.c` 作为参考引擎，只在安装了 OpenSSL 时编译并用公开向量测试。
 # 架构
 
 ## 定位
