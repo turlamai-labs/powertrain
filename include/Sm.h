@@ -394,4 +394,25 @@ Core_ErrorType Sm_SkeletonNotify(Sm_SkeletonType * skeleton, uint16_t eventId, c
  */
 uint32_t Sm_SkeletonGetDroppedCount(const Sm_SkeletonType * skeleton);
 
+/**
+ * @brief Installs message protection on a binding.
+ * @description Both hooks receive securityContext. A NULL pair removes the
+ *              protection. A protected binding protects every message it
+ *              sends and verifies every message before dispatching it; a
+ *              message failing the check is dropped and the verify result is
+ *              returned by Sm_BindingReceive.
+ * @param binding Binding to protect. Must not be NULL.
+ * @param protect Appends the authenticator to an outgoing message. May be NULL.
+ * @param verify Checks and strips the authenticator of an incoming message. May be NULL.
+ * @param securityContext Handed to both hooks. May be NULL.
+ * @return CORE_E_OK, CORE_E_INVALID_ARG when binding is NULL or only one
+ *         hook is given.
+ * @serviceId 0x28
+ * @reentrant FALSE
+ * @isr FALSE
+ * @srs SRS_Sm_00010
+ */
+Core_ErrorType Sm_BindingSetSecurity(Sm_BindingType * binding, Sm_SecurityProtectType protect,
+                                     Sm_SecurityVerifyType verify, void * securityContext);
+
 #endif /* SM_H */
