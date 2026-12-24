@@ -23,6 +23,11 @@
 /** Largest serialized message the stack builds: header plus payload. */
 #define SM_MESSAGE_MAX_SIZE (SOMEIP_HEADER_SIZE + SM_MESSAGE_PAYLOAD_MAX)
 
+#ifndef SM_SECURITY_EXTRA
+/** Bytes a protection may append to one message. */
+#define SM_SECURITY_EXTRA 32U
+#endif
+
 /** Identifies one instance of a service: service number and instance. */
 typedef struct
 {
@@ -85,9 +90,21 @@ typedef struct Sm_SkeletonType Sm_SkeletonType;
 /** Proxy object, filled by Sm_ProxyCreate. */
 typedef struct Sm_ProxyType Sm_ProxyType;
 
+/** Adds protection to an outgoing message; appends the authenticator. */
+typedef Core_ErrorType (*Sm_SecurityProtectType)(void * context, const uint8_t * message, uint32_t length,
+                                               uint8_t * output, uint32_t outputSize, uint32_t * outputLength);
+
+/** Verifies an incoming message and strips the authenticator. */
+typedef Core_ErrorType (*Sm_SecurityVerifyType)(void * context, const uint8_t * message, uint32_t length,
+                                              uint8_t * output, uint32_t outputSize, uint32_t * outputLength);
+
 /** Binding: one transport and the endpoints registered on it. */
 typedef struct Sm_BindingType
 {
+    /* Optional protection of every message; NULL sends plain messages. */
+    Sm_SecurityProtectType protect; /* Outgoing: append the authenticator. */
+    Sm_SecurityVerifyType verify; /* Incoming: check and strip it. */
+    void * securityContext; /* Handed to both. */
     /* Sends one serialized message. Provided by the transport. */
     Core_ErrorType (*send)(void * context, const uint8_t * message, uint32_t length);
     void * context; /* Transport context handed to send. */

@@ -7,6 +7,13 @@
 - 引擎是一次绑定的函数表（CBC、CMAC、GCM、SHA-256 三步、HMAC、随机数及其上下文大小），算法实现不在栈内：项目移植接芯片安全模块；主机上提供 `ports/crypto/Crypto_OpenSsl.c` 作为参考引擎，只在安装了 OpenSSL 时编译并用公开向量测试。
 # 架构
 
+### SecOC（以太网）报文保护
+
+- `Sm` 绑定提供一对可选钩子（`Sm_BindingSetSecurity`，serviceId 0x28）：`protect` 在整条序列化报文后追加认证器，`verify` 在分发前校验并剥离；校验失败的报文不到达代理或骨架，`Sm_BindingReceive` 返回钩子的结果。
+- `SecOC` 是这对钩子的实现：保护输出 = 原报文 ‖ 4 字节大端新鲜值（每条递增）‖ 截断 AES-CMAC（覆盖原报文与新鲜值），CMAC 经 `Crypto` 服务计算，栈内不实现算法。
+- 接收端只接受新鲜值严格更新的报文：篡改、重放、长度不足均拒绝并计数（`SecOC_GetDropCount`），返回 `CORE_E_STATE_VIOLATION`。发送端复位或计数回绕后由 `SecOC_SetReceiveFreshness` 下调基线。每条绑定可装不同实例、不同密钥；网关转发时按出口绑定重新保护。
+- 与 chassis 的 CAN/LIN SecOC 的差别：那边按 PduId 配置新鲜值与数据 ID，这边对整条 SOME/IP 报文做认证，服务 ID、方法 ID 都在认证范围内，不需要额外的数据 ID。
+
 ## 定位
 
 Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、面向服务通信、存储、诊断、更新和信息安全。它对应 Adaptive AUTOSAR 的功能集群，但不依赖 AP 的工具链和 ARXML：模块按 AP 的分层和命名组织，接口保持可比对，项目通过配置工具 `machining` 生成配置代码和服务接口代码后直接编译。
@@ -50,7 +57,7 @@ src/
   exec/        Exec：运行管理（机器状态、功能组状态）
   com/         Sm、SomeIp、SomeIpSd、Ipc
   service/     Log、Persistency、Phm、Dm、Sovd、TimeSync
-  security/    Crypto、KeyM、SecBoot、Iam、IdsM
+  security/    Crypto、SecOC、KeyM、SecBoot、Iam、IdsM
   update/      Ucm、Ota
   cloud/       Connectivity（TLS 通道、设备身份）
 ports/        主机参考移植（进程启动、服务发现的传输层）
