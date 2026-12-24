@@ -21,6 +21,7 @@ int main(void)
     (void)test_log();
     (void)test_ipc();
     (void)test_someip();
+    (void)test_sm();
 
     printf("%d failures\n", Test_GetFailures());
 
