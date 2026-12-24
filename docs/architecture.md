@@ -14,6 +14,14 @@
 - 接收端只接受新鲜值严格更新的报文：篡改、重放、长度不足均拒绝并计数（`SecOC_GetDropCount`），返回 `CORE_E_STATE_VIOLATION`。发送端复位或计数回绕后由 `SecOC_SetReceiveFreshness` 下调基线。每条绑定可装不同实例、不同密钥；网关转发时按出口绑定重新保护。
 - 与 chassis 的 CAN/LIN SecOC 的差别：那边按 PduId 配置新鲜值与数据 ID，这边对整条 SOME/IP 报文做认证，服务 ID、方法 ID 都在认证范围内，不需要额外的数据 ID。
 
+### KeyM 密钥管理
+
+- 密钥材料只在 `Crypto` 的槽里，`KeyM` 按密钥号记录状态、属主和用途：EMPTY → READY，更新时经 STAGED 再回到 READY。
+- 更新分两步：`KeyM_KeyStage` 用 KEK 以 GCM 解包 Ucm 下发的密钥到暂存区（旧密钥继续服务），`KeyM_KeyCommit` 先擦除旧密钥再导入，代数随之前进，失败不会留下旧密钥；`KeyM_KeyAbort` 丢弃暂存密钥。
+- 派生密钥取 HMAC-SHA-256(主密钥, info) 的前 16 字节，主密钥需 DERIVE 用途，派生密钥永不授予 EXPORT。
+- `KeyM_KeyCheckPermission` 是 Iam 的入口：属主（进程号或 ANY）与用途位都要匹配。
+- 信任锚是证书的 SHA-256 指纹；`SecBoot` 和 `Ucm` 用 `KeyM_TrustAnchorVerify` 确认证书链根。非对称验签（ECDSA、RSA）加入 Crypto 引擎表后，在这里补签名验证。
+
 ## 定位
 
 Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、面向服务通信、存储、诊断、更新和信息安全。它对应 Adaptive AUTOSAR 的功能集群，但不依赖 AP 的工具链和 ARXML：模块按 AP 的分层和命名组织，接口保持可比对，项目通过配置工具 `machining` 生成配置代码和服务接口代码后直接编译。

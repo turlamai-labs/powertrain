@@ -72,3 +72,12 @@
 | SRS_SecOC_00004 | Sm 绑定可安装一对保护/校验钩子（`Sm_BindingSetSecurity`，只给一个钩子 CORE_E_INVALID_ARG）：发送时追加认证器，接收时先校验再分发，篡改的报文到不了骨架 | `secoc_binding`、`SRS_Sm_00010` |
 | SRS_SecOC_00005 | 发送端复位或计数回绕后，接收端用 `SecOC_SetReceiveFreshness` 下调接受基线；默认只接受严格更新的新鲜值 | `secoc_verify` |
 | SRS_SecOC_00006 | 拒绝计数可读（`SecOC_GetDropCount`），供 Iam/IdsM 作为入侵检测输入 | `secoc_init`、`secoc_verify` |
+| SRS_KeyM_00001 | 密钥材料只在 Crypto 的槽里，KeyM 按密钥号记录状态（EMPTY/READY/STAGED）、属主和允许用途；对象静态分配，初始化后全部为空、无信任锚 | `keym_init` |
+| SRS_KeyM_00002 | 产线导入：只能进空槽（原地覆盖 CORE_E_STATE_VIOLATION），长度 1..最大值，记录属主（进程号或 ANY）与用途位 | `keym_provision` |
+| SRS_KeyM_00003 | 派生：HMAC-SHA-256(主密钥, info) 的前 16 字节导入空槽；主密钥需 DERIVE 用途，派生密钥永不授予 EXPORT | `keym_derive` |
+| SRS_KeyM_00004 | 更新第一阶段：Ucm 下发的密钥用 GCM（密钥加密密钥 KEK、IV）解包到槽的暂存区，密文后附 16 字节标签；标签不符 CORE_E_STATE_VIOLATION 且不留残余；STAGED 中不能再暂存 | `keym_update` |
+| SRS_KeyM_00005 | 更新第二阶段：Commit 先擦除旧密钥再导入暂存密钥（代数递增，失败不会留下旧密钥），暂存区清零；Abort 丢弃暂存密钥，空槽回到 EMPTY、原有密钥的槽保持 READY | `keym_update` |
+| SRS_KeyM_00006 | 权限：供 Iam 调用；槽需 READY，属主匹配（ANY 匹配全部）且所需用途是槽用途的子集，否则 CORE_E_NOT_ALLOWED | `keym_provision` |
+| SRS_KeyM_00007 | 删除：只有属主可删除，Crypto 槽擦除（代数保留），槽回到 EMPTY | `keym_provision` |
+| SRS_KeyM_00008 | 信任锚：证书的 SHA-256 指纹安装到锚表（0..最大值-1），供 SecBoot 与 Ucm 校验证书 | `keym_anchor` |
+| SRS_KeyM_00009 | 证书校验：指纹与任一已安装锚相同即通过并返回锚号，否则 CORE_E_STATE_VIOLATION；指纹比较恒定时间 | `keym_anchor` |
