@@ -14,5 +14,6 @@ int test_core(void);
 int test_osal(void);
 int test_exec(void);
 int test_log(void);
+int test_ipc(void);
 
 #endif /* TESTS_H */

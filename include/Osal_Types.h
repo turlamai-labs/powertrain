@@ -45,6 +45,13 @@ typedef struct
     pthread_cond_t handle;
 } Osal_ConditionType;
 
+/** Shared memory mapping. */
+typedef struct
+{
+    void *address;
+    uint32_t size;
+} Osal_SharedMemoryType;
+
 #else
 #error "No OSAL port selected: define POWERTRAIN_OSAL_POSIX."
 #endif

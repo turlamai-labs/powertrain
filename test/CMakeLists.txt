@@ -6,6 +6,7 @@ add_executable(powertrain_test
     test_osal.c
     test_exec.c
     test_log.c
+    test_ipc.c
     test_log.c)
 
 target_include_directories(powertrain_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/config)
