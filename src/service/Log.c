@@ -17,6 +17,7 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "Log.h"
 #include "Osal.h"
@@ -86,6 +87,12 @@ static Core_ErrorType Log_emit(Log_LevelType level, Log_ModuleType module, const
     prefixLength = snprintf(text, sizeof(text), "[%llu] %s %s: ", (unsigned long long)nowMs,
                             Log_GetLevelName(level), log_config.moduleNames[module]);
     messageLength = vsnprintf(message, sizeof(message), format, arguments);
+    /* snprintf returns the length it would have written; the prefix is
+     * clamped to what the buffer holds. */
+    if (prefixLength > (int)(sizeof(text) - 1U))
+    {
+        prefixLength = (int)(sizeof(text) - 1U);
+    }
 
     if ((prefixLength > 0) && (messageLength > 0))
     {
@@ -95,9 +102,10 @@ static Core_ErrorType Log_emit(Log_LevelType level, Log_ModuleType module, const
         {
             /* vsnprintf cannot continue a formatted string, so the message is
              * formatted on its own and appended after the prefix. */
-            (void)snprintf(&text[prefixLength], (size_t)(copyLength + 1), "%s", message);
+            (void)memcpy(&text[prefixLength], message, (size_t)copyLength);
             prefixLength += copyLength;
         }
+        text[prefixLength] = '\0';
     }
 
     return log_config.write(text, (uint32_t)prefixLength);
