@@ -29,6 +29,7 @@ int main(void)
     (void)test_secboot();
     (void)test_iam();
     (void)test_persistency();
+    (void)test_ucm();
 #ifdef POWERTRAIN_HAVE_PERSISTENCY_FILE
     (void)test_persistency_file();
 #endif
