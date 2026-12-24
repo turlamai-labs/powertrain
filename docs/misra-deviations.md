@@ -6,3 +6,4 @@
 | --- | --- | --- | --- |
 | DIR 4.12 | `src/osal/posix/Osal_Posix.c` 全文件 | POSIX 接口（pthread、clock_gettime、nanosleep）是 C 标准之外的库，MISRA 不允许使用 | 封装在 Osal 的移植文件内；栈内其他代码只调用 Osal 接口。CI 用 `-Werror` 编译，返回值全部检查 |
 | DIR 4.9 | `src/osal/posix/Osal_Posix.c`：`pthread_setname_np` 的返回值 | 线程名只是辅助信息，设置失败不影响功能 | 显式 `(void)` 丢弃并注明 |
+| Rule 21.6 | `src/service/Log.c`：`snprintf`、`vsnprintf` | 日志要格式化任意参数，C99 里只有 printf 族能做到；不用动态内存的替代方案要自己写一套格式化，维护成本高于收益 | 只用 `snprintf`/`vsnprintf` 并带缓冲长度，输出缓冲固定为 LOG_ENTRY_MAX_LENGTH；格式串全部是编译期字面量（参数由调用方给值，不给格式串）；CI 以 `-Wformat` 隐含检查 |

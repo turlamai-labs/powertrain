@@ -13,5 +13,6 @@
 int test_core(void);
 int test_osal(void);
 int test_exec(void);
+int test_log(void);
 
 #endif /* TESTS_H */
