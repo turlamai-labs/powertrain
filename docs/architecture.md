@@ -29,6 +29,12 @@
 - 验签（ECDSA、RSA）不在栈内实现：`SecBoot_PortType.verifySignature` 由项目接 SoC 安全模块；主机测试用桩。
 - 两个槽 A/B：TRIAL 槽每次被选择计一次尝试，超过 `SECBOOT_TRIAL_MAX` 回退到 VALID 槽；`SecBoot_SlotSet/Get` 让移植层把记录持久化。与 chassis 的 FBL 安全启动（issue #4）分工：那边校验 MCU 应用的签名，这边校验 SoC 镜像。
 
+### Iam 访问控制
+
+- 规则是一条「进程、资源、权限位」；资源号由各模块拼成：Sm 用服务号（高 16 位）与方法或事件号（低 16 位，去掉事件位），Ipc 用通道号，Dm 用数据标识符。权限位分 READ/WRITE/INVOKE/NOTIFY/SEND/RECEIVE。
+- `Iam_Check` 要求请求的位被同一规则全部持有，否则 CORE_E_NOT_ALLOWED 并累计拒绝数；项目把 `Iam_GetDeniedCount` 作为 IdsM 的轮询传感器。
+- Sm 绑定用 `Sm_BindingSetAccess` 挂上 `Iam_SmAccess` 并用 `Sm_BindingSetProcess` 标明属主进程：发送前和接收分发前各检查一次，被拒的报文不发出、不分发。规则表由 `machining` 从服务清单生成，运行时可用 `Iam_Grant`/`Iam_Revoke` 调整。
+
 ### IdsM 入侵检测
 
 - 传感器两种信号：模块主动上报的事件（`IdsM_Report`，如 SecOC 拒绝、KeyM 权限拒绝、Ucm 验签失败）和轮询的计数器（如 `SecOC_GetDropCount`），每拍把增量写入窗口环。

@@ -9,7 +9,7 @@
  *   id, notifications by the subscription state. Messages are serialized
  *   with SomeIp into a stack buffer and passed to the transport callback.
  * @srs SRS_Sm_00002, SRS_Sm_00003, SRS_Sm_00004, SRS_Sm_00005,
- *      SRS_Sm_00006, SRS_Sm_00007, SRS_Sm_00008, SRS_Sm_00009, SRS_Sm_00010
+ *      SRS_Sm_00006, SRS_Sm_00007, SRS_Sm_00008, SRS_Sm_00009, SRS_Sm_00010, SRS_Sm_00011
  * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
  * @author ren.ji
  * @version 0.1.0
@@ -33,13 +33,38 @@ static uint32_t Sm_buildMessageId(const Sm_ServiceIdType * service, uint16_t met
 }
 
 /**
+ * @brief Asks the access hook of a binding whether a message may pass.
+ * @param binding Binding. Must not be NULL.
+ * @param header Header of the message.
+ * @return CORE_E_OK, CORE_E_NOT_ALLOWED when the hook denies.
+ */
+static Core_ErrorType Sm_checkAccess(const Sm_BindingType * binding, const SomeIp_HeaderType * header)
+{
+    Core_ErrorType result = CORE_E_OK;
+
+    if (binding->access != NULL)
+    {
+        const uint8_t permission = (header->messageType == SOMEIP_MESSAGE_NOTIFICATION) ? SM_PERMISSION_NOTIFY
+                                                                                        : SM_PERMISSION_INVOKE;
+
+        result = (binding->access(binding->accessContext, binding->process, (uint16_t)(header->messageId >> 16),
+                                  (uint16_t)header->messageId, permission) == CORE_E_OK)
+                     ? CORE_E_OK
+                     : CORE_E_NOT_ALLOWED;
+    }
+
+    return result;
+}
+
+/**
  * @brief Serializes a message and hands it to the transport.
  * @param binding Binding to send on.
  * @param header Header to write; the length field is filled in.
  * @param payload Payload, may be NULL when length is 0.
  * @param length Payload length.
  * @return CORE_E_OK, CORE_E_COMMUNICATION_ERROR when the transport refused
- *         the message or it does not fit the stack buffer.
+ *         the message or it does not fit the stack buffer, CORE_E_NOT_ALLOWED
+ *         when the access hook denies the message.
  */
 static Core_ErrorType Sm_send(Sm_BindingType * binding, SomeIp_HeaderType * header, const uint8_t * payload,
                               uint32_t length)
@@ -54,6 +79,11 @@ static Core_ErrorType Sm_send(Sm_BindingType * binding, SomeIp_HeaderType * head
     if (result != CORE_E_OK)
     {
         result = CORE_E_COMMUNICATION_ERROR;
+    }
+    else if (Sm_checkAccess(binding, header) != CORE_E_OK)
+    {
+        /* The process of the binding may not send this message. */
+        result = CORE_E_NOT_ALLOWED;
     }
     else if (binding->protect != NULL)
     {
@@ -403,7 +433,16 @@ static Core_ErrorType Sm_BindingReceivePlain(Sm_BindingType * binding, const uin
     uint32_t payloadLength = 0U;
 
     result = SomeIp_DeserializeMessage(data, length, &header, &payload, &payloadLength);
-    if (result == CORE_E_OK)
+    if (result != CORE_E_OK)
+    {
+        result = CORE_E_STATE_VIOLATION;
+    }
+    else if (Sm_checkAccess(binding, &header) != CORE_E_OK)
+    {
+        /* The process of the binding may not receive this message. */
+        result = CORE_E_NOT_ALLOWED;
+    }
+    else
     {
         switch (header.messageType)
         {
@@ -422,10 +461,6 @@ static Core_ErrorType Sm_BindingReceivePlain(Sm_BindingType * binding, const uin
                 result = CORE_E_STATE_VIOLATION;
                 break;
         }
-    }
-    else
-    {
-        result = CORE_E_STATE_VIOLATION;
     }
 
     return result;
@@ -1141,6 +1176,41 @@ Core_ErrorType Sm_BindingSetSecurity(Sm_BindingType * binding, Sm_SecurityProtec
         binding->protect = protect;
         binding->verify = verify;
         binding->securityContext = securityContext;
+        result = CORE_E_OK;
+    }
+
+    return result;
+}
+
+Core_ErrorType Sm_BindingSetAccess(Sm_BindingType * binding, Sm_AccessCheckType access, void * context)
+{
+    Core_ErrorType result;
+
+    if (binding == NULL)
+    {
+        result = CORE_E_INVALID_ARG;
+    }
+    else
+    {
+        binding->access = access;
+        binding->accessContext = context;
+        result = CORE_E_OK;
+    }
+
+    return result;
+}
+
+Core_ErrorType Sm_BindingSetProcess(Sm_BindingType * binding, uint16_t process)
+{
+    Core_ErrorType result;
+
+    if (binding == NULL)
+    {
+        result = CORE_E_INVALID_ARG;
+    }
+    else
+    {
+        binding->process = process;
         result = CORE_E_OK;
     }
 
