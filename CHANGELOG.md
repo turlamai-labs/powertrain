@@ -24,4 +24,5 @@
 - `Iam`：访问控制——进程对资源的权限规则表（初始化安装、运行时授权与撤销、拒绝计数）；`Sm` 绑定新增访问钩子和属主进程号（`Sm_BindingSetAccess`、`Sm_BindingSetProcess`），发送与分发前经 `Iam_SmAccess` 检查。
 - `Persistency`：掉电安全的键值存储——分块记录（头 + CRC-32），写前日志（新记录 flush 后才释放旧块），打开时按序号恢复并忽略损坏记录，无空闲块时擦除非最新记录的块；后端是移植接口，主机参考实现 `ports/persistence/Persistency_File.c` 用文件保存区域。
 - `Ucm`：更新管理——验签的软件包（头 + 清单 + 证书 + 签名，走 SecBoot 同一条验签路径），分块写入并哈希镜像、按清单校验，全部通过后激活 A/B 槽，状态经 Persistency 保存；启动正常 `Ucm_Confirm`，失败 `Ucm_Rollback`。
+- `Osal`：新增纳秒单调时钟 `Osal_ClockGetNs` 和绝对等待 `Osal_SleepUntilNs`（已过时刻立即返回，信号不打断），作为 TimeSync 和确定性调度的时钟基础；修复 Osal.h 后半部分丢失的 Doxygen 标记，头文件检查器支持 `Type *name` 形式的指针参数。
 - 文档：架构（含与 `chassis` 的分工、信息安全的两半设计、SOVD 与 OTA 的完整链路、产品线划分）、路线（含信息安全、SOVD、更新与远程诊断阶段）、需求、agent 约定。

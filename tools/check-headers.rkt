@@ -110,7 +110,7 @@
          (define params
            (if (string=? inside "")
                '()
-               (map (lambda (p) (last (string-split (string-trim p) " ")))
+               (map (lambda (p) (string-trim (last (string-split (string-trim p) " ")) #px"^\\*"))
                     (string-split inside ","))))
          (set! definitions (cons (definition name params comment) definitions))
          (set! pending #f))]))

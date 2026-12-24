@@ -24,6 +24,7 @@
 | SRS_Log_00004 | 低于模块等级的条目被丢弃，其余经 sink 输出；条目在 LOG_ENTRY_MAX_LENGTH 处截断；sink 的失败作为返回值上报 | `log_filter`、`log_truncate`、`log_invalid` |
 | SRS_Osal_00006 | 提供 32 位原子读写（获取/释放语义），供无锁队列在共享内存上使用 | `ipc_threads`、`ipc_process` |
 | SRS_Osal_00007 | 提供命名共享内存的映射、解除映射和删除；不存在时按参数返回 CORE_E_NOT_FOUND 或创建 | `ipc_process` |
+| SRS_Osal_00008 | 可读取单调时钟（纳秒）并绝对等待到指定纳秒时刻（已过时刻立即返回，信号不打断）；这是确定性调度和 TimeSync 的时钟基础 | `osal_clock` |
 | SRS_Ipc_00001 | 栈提供本机进程间的消息通道：共享内存中的固定槽位环，单发送者单接收者，无锁，容量为槽位数减一 | `ipc_basic` |
 | SRS_Ipc_00002 | 区域由一方创建一次，之后发送方和接收方都能附着 | `ipc_basic`、`ipc_invalid` |
 | SRS_Ipc_00003 | 附着到未创建的区域或空指针被拒绝 | `ipc_invalid` |
