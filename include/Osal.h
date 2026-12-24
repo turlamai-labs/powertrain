@@ -212,4 +212,72 @@ Core_ErrorType Osal_ClockGetMs(uint64_t *nowMs);
  */
 Core_ErrorType Osal_SleepMs(uint32_t durationMs);
 
+/**
+ *  Reads an atomic word.
+ *  value Atomic word in shared memory. Must not be NULL.
+ *  The current value; the read is ordered after every write that
+ *         another process observed before it.
+ *  Reentrant
+ *  Callable from interrupt context
+ *  0x15
+ *  SRS_Osal_00006
+ */
+uint32_t Osal_AtomicLoad(const volatile uint32_t *value);
+
+/**
+ *  Writes an atomic word and orders it after every earlier write.
+ *  value Atomic word in shared memory. Must not be NULL.
+ *  content New value.
+ *  Reentrant
+ *  Callable from interrupt context
+ *  0x16
+ *  SRS_Osal_00006
+ */
+void Osal_AtomicStore(volatile uint32_t *value, uint32_t content);
+
+/**
+ *  Maps a named shared memory region into the process.
+ *  memory Mapping object owned by the caller. Must not be NULL.
+ *  name POSIX shared memory name; must start with a slash and
+ *            must not be NULL.
+ *  size Size in bytes, greater than 0. Ignored when the region
+ *            exists and is larger.
+ *  create Non-zero to create the region when it does not exist;
+ *            zero to fail with CORE_E_NOT_FOUND instead.
+ *  CORE_E_OK: mapped. CORE_E_INVALID_ARG, CORE_E_NOT_FOUND,
+ *         CORE_E_RESOURCE_UNAVAILABLE when the OS refused the mapping.
+ *  memory->address points to size readable and writable bytes; the
+ *       caller casts it to the region type of the user.
+ *  Not reentrant (one object)
+ *  Not callable from interrupt context
+ *  0x17
+ *  SRS_Osal_00007
+ */
+Core_ErrorType Osal_SharedMemoryOpen(Osal_SharedMemoryType *memory, const char *name, uint32_t size, uint8_t create);
+
+/**
+ *  Unmaps a shared memory region.
+ *  memory Mapping opened by Osal_SharedMemoryOpen. Must not be NULL.
+ *  CORE_E_OK, or CORE_E_INVALID_ARG for a NULL pointer.
+ *  memory storage can be reused; the region itself stays until the
+ *       OS is restarted or unlink is requested.
+ *  Not reentrant (one object)
+ *  Not callable from interrupt context
+ *  0x18
+ *  SRS_Osal_00007
+ */
+Core_ErrorType Osal_SharedMemoryClose(Osal_SharedMemoryType *memory);
+
+/**
+ *  Removes a shared memory region by name after every user closed it.
+ *  name POSIX shared memory name. Must not be NULL.
+ *  CORE_E_OK, CORE_E_INVALID_ARG for a NULL pointer,
+ *         CORE_E_NOT_FOUND when the name does not exist.
+ *  Reentrant per name
+ *  Not callable from interrupt context
+ *  0x19
+ *  SRS_Osal_00007
+ */
+Core_ErrorType Osal_SharedMemoryUnlink(const char *name);
+
 #endif /* OSAL_H */
