@@ -41,6 +41,29 @@ static Core_ErrorType log_testWrite(const char *text, uint32_t length)
     return log_testWriteResult;
 }
 
+/**
+ *  Tells whether the buffer contains the text.
+ *  buffer Entry text captured by the sink.
+ *  text Text to find.
+ *  1 when found, 0 otherwise.
+ */
+static uint8_t log_testContains(const char *buffer, const char *text)
+{
+    uint8_t found = 0U;
+    size_t textLength = strlen(text);
+    size_t index;
+
+    for (index = 0U; (buffer[index] != '\0') && (found == 0U); index++)
+    {
+        if ((strlen(&buffer[index]) >= textLength) && (strncmp(&buffer[index], text, textLength) == 0))
+        {
+            found = 1U;
+        }
+    }
+
+    return found;
+}
+
 static const Log_ConfigType log_testConfig =
 {
     log_testWrite,
@@ -88,7 +111,7 @@ static void log_filter_body(void)
 
     TEST_ASSERT(Log_Write(LOG_LEVEL_INFO, LOG_MODULE_EXEC, "kept %d", 2) == CORE_E_OK);
     TEST_ASSERT(log_testWriteCount > 0U);
-    TEST_ASSERT(strstr(log_testBuffer, "INFO exec: kept 2") != NULL);
+    TEST_ASSERT(log_testContains(log_testBuffer, "INFO exec: kept 2") != 0U);
     TEST_ASSERT(strncmp(log_testBuffer, "[", 1U) == 0);
 }
 
@@ -99,8 +122,8 @@ static void log_module_level_body(void)
     TEST_ASSERT(Log_SetModuleLevel(LOG_MODULE_SM, LOG_LEVEL_DEBUG) == CORE_E_OK);
     TEST_ASSERT(Log_Write(LOG_LEVEL_DEBUG, LOG_MODULE_SM, "sm debug") == CORE_E_OK);
     TEST_ASSERT(Log_Write(LOG_LEVEL_DEBUG, LOG_MODULE_EXEC, "exec debug") == CORE_E_OK);
-    TEST_ASSERT(strstr(log_testBuffer, "sm debug") != NULL);
-    TEST_ASSERT(strstr(log_testBuffer, "exec debug") == NULL);
+    TEST_ASSERT(log_testContains(log_testBuffer, "sm debug") != 0U);
+    TEST_ASSERT(log_testContains(log_testBuffer, "exec debug") == 0U);
 
     TEST_ASSERT(Log_SetModuleLevel(LOG_MODULE_SM, (Log_LevelType)99) == CORE_E_INVALID_ARG);
     TEST_ASSERT(Log_SetModuleLevel(LOG_MODULE_COUNT, LOG_LEVEL_INFO) == CORE_E_INVALID_ARG);
@@ -112,10 +135,10 @@ static void log_format_body(void)
 {
     log_reset();
     TEST_ASSERT(Log_Write(LOG_LEVEL_WARN, LOG_MODULE_APP, "code=%u text=%s", 7U, "x") == CORE_E_OK);
-    TEST_ASSERT(strstr(log_testBuffer, "] WARN app: code=7 text=x") != NULL);
+    TEST_ASSERT(log_testContains(log_testBuffer, "] WARN app: code=7 text=x") != 0U);
 
     TEST_ASSERT(Log_Write(LOG_LEVEL_FATAL, LOG_MODULE_EXEC, "fatal") == CORE_E_OK);
-    TEST_ASSERT(strstr(log_testBuffer, "FATAL exec: fatal") != NULL);
+    TEST_ASSERT(log_testContains(log_testBuffer, "FATAL exec: fatal") != 0U);
 
     TEST_ASSERT(strcmp(Log_GetLevelName(LOG_LEVEL_VERBOSE), "VERBOSE") == 0);
     TEST_ASSERT(strcmp(Log_GetLevelName((Log_LevelType)42), "UNKNOWN") == 0);
@@ -133,7 +156,7 @@ static void log_truncate_body(void)
     log_reset();
     TEST_ASSERT(Log_Write(LOG_LEVEL_INFO, LOG_MODULE_APP, "%s", longText) == CORE_E_OK);
     TEST_ASSERT(log_testWriteCount < LOG_ENTRY_MAX_LENGTH);
-    TEST_ASSERT(strstr(log_testBuffer, "INFO app: 0123456789") != NULL);
+    TEST_ASSERT(log_testContains(log_testBuffer, "INFO app: 0123456789") != 0U);
 }
 
 /* Invalid arguments and a failing sink are reported. */
