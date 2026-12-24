@@ -25,7 +25,7 @@ This is proprietary software. All rights are reserved by Ren Ji (ren.ji). No lic
  Application (per project; service proxies and skeletons are generated)
  ───────────────────────────────────────────────────────────────
  Ucm (OTA)  Crypto  SecOC  KeyM  SecBoot  Iam  IdsM
- Dm  Phm  Persistency  Log  TimeSync
+ TimeSync  Dm  Phm  Persistency  Log
  Sm  SomeIp  SomeIpSd  Ipc  Net
  Exec  Core  Osal
  ───────────────────────────────────────────────────────────────

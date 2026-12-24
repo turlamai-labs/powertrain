@@ -103,3 +103,7 @@
 | SRS_IdsM_00001 | 传感器按编号配置：严重度、阈值、窗口长度（1..IDSM_WINDOW_MAX 拍）、可选的轮询计数回调；编号越界、窗口或阈值非法 CORE_E_OUT_OF_RANGE，重复编号 CORE_E_RESOURCE_UNAVAILABLE | `idsm_init` |
 | SRS_IdsM_00002 | 事件传感器：模块通过 Report 上报一次事件，累加到下一拍；未配置的传感器 CORE_E_NOT_FOUND | `idsm_event` |
 | SRS_IdsM_00003 | MainFunction 每拍把信号增量写入窗口环（上报事件之和或轮询计数器的差值，计数器回退视为复位从零计）；窗口内达到阈值触发一次告警回调（编号、严重度、本次增量），降到阈值的四分之一以下解除；告警总数可读 | `idsm_event`、`idsm_polled` |
+| SRS_TimeSync_00001 | 实例静态分配；初始化后处于 UNSYNC，读时间或换算到单调时钟返回 CORE_E_STATE_VIOLATION；配置含进入 HOLDOVER 的超时（0 为不检测）和跳变阈值（0 为不计数） | `timesync_init` |
+| SRS_TimeSync_00002 | 每个同步样本（gPTP、协处理器或后端时间）经 Update 刷新偏移（同步时间减单调时间）并进入 SYNC；与上次偏移之差超过阈值计一次跳变；时间源报告的频差经 SetRate 以 ppb 修正，超出 TIMESYNC_RATE_MAX_PPB 返回 CORE_E_OUT_OF_RANGE，改速率时把已累计的漂移折入偏移，时间保持连续 | `timesync_sync`、`timesync_rate` |
+| SRS_TimeSync_00003 | 同步时间 = 单调时间 + 偏移 + 自上次样本起按速率累计的漂移；GetTime 读同步时间，ToMonotonic 把同步时间上的截止时刻换算到单调时钟供 Osal_SleepUntilNs 使用，来回换算误差小于主机调度抖动 | `timesync_sync`、`timesync_rate` |
+| SRS_TimeSync_00004 | MainFunction 周期检查：SYNC 状态下超过超时没有样本则进入 HOLDOVER 并计一次丢失（模型自由运行，时间仍可读），下一个样本回到 SYNC；状态和计数（样本数、丢失数、跳变数、当前偏移与速率）可读 | `timesync_holdover` |
