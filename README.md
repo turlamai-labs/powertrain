@@ -1,0 +1,51 @@
+# Powertrain
+
+Private, proprietary automotive SoC base software stack in C: execution management, service-oriented communication (SOME/IP and service discovery), inter-process communication, persistency, logging, diagnostics, cybersecurity (crypto, key management, secure boot, SecOC) and software update (OTA). Organized in the functional clusters and naming of the Adaptive Platform so that it can replace a commercial AP middleware module by module, without depending on an AUTOSAR tool chain. It is the companion of `chassis`, the Classic-Pattern stack for the MCUs of the same ECU.
+
+**Status: stage 0 (Core, Osal, Exec with host tests; the rest to come).** Nothing in here is production ready yet. See `docs/roadmap.md`.
+
+This is proprietary software. All rights are reserved by Ren Ji (ren.ji). No licence is granted by access to this repository; see `LICENSE.txt`.
+
+## Layout
+
+| Path | Content |
+| --- | --- |
+| `include/` | Public header of every module (`<Module>.h`, `<Module>_Types.h`) |
+| `src/core/` | Core: the error codes shared by every module |
+| `src/osal/` | `Osal` interface and its ports (`posix` now, `freertos` to come) |
+| `src/exec/` | `Exec`: machine state and function group states |
+| `src/com/`, `src/service/`, `src/security/`, `src/update/` | Communication, services, cybersecurity, update (to come) |
+| `test/` | Host unit tests; `test/config` is sample output of `machining` |
+| `tools/` | `check-headers.rkt`, the comment standard checker |
+| `docs/` | Coding standard, architecture, requirements, roadmap, agent rules |
+
+## Architecture
+
+```
+ Application (per project; service proxies and skeletons are generated)
+ ───────────────────────────────────────────────────────────────
+ Ucm (OTA)  Crypto  KeyM  SecBoot  Iam  IdsM
+ Dm  Phm  Persistency  Log  TimeSync
+ Sm  SomeIp  SomeIpSd  Ipc  Net
+ Exec  Core  Osal
+ ───────────────────────────────────────────────────────────────
+ Linux / QNX (POSIX), FreeRTOS on AM261x; lwIP as a source dependency
+```
+
+Dependencies point downwards only. `machining` (Racket, to come) reads one textual configuration with the service interfaces and the process list, and generates `<Module>_Cfg.h`, `<Module>_Cfg.c` and the proxy and skeleton code of every service.
+
+## Build and test
+
+Requirements: CMake 3.20 or later, a C99 compiler with pthreads, Racket (only for the comment checker).
+
+```bash
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+racket tools/check-headers.rkt .
+```
+
+## Related repositories
+
+- `chassis` (private, C): the base software stack of the MCUs (CAN, LIN, Ethernet, diagnostics, NvM, bootloader). The two stacks share the cybersecurity and update design; see `docs/architecture.md`.
+- `casting` (private, Racket): the configuration tool of `chassis`; `machining` will be its counterpart for this stack.

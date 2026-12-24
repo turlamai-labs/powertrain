@@ -1,0 +1,132 @@
+# 架构
+
+## 定位
+
+Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、面向服务通信、存储、诊断、更新和信息安全。它对应 Adaptive AUTOSAR 的功能集群，但不依赖 AP 的工具链和 ARXML：模块按 AP 的分层和命名组织，接口保持可比对，项目通过配置工具 `machining` 生成配置代码和服务接口代码后直接编译。
+
+它和 `chassis`（CP 端，MCU 上的 C 基础软件栈）是配套的两半：chassis 管控制器和总线，powertrain 管高性能计算、服务和更新。两套栈合起来覆盖一个域控制器或中央控制器从 MCU 到 SoC 的全部基础软件。
+
+好处是替换商业 AP 中间件时，应用层的服务定义不用改；代价是放弃 AP 工具链生态，换来源码完整、可裁剪、可审计、对 agent 友好。
+
+## 关键选择：C99，而不是 C++
+
+商业 AP 用 C++14，本项目用 C99，理由：
+
+- 两套栈（chassis 和 powertrain）用同一种语言、同一套编码规范、同一个注释检查工具，agent 和人都不用切换上下文。
+- C99 可以同时跑在 Linux、QNX 和 RTOS（AM261x 上的 FreeRTOS）上，不需要 libstdc++；C++ 应用绑定可以在不改动核心的前提下以后加一层。
+- 没有模板和异常，生成代码（服务接口的 proxy 和 skeleton）是所有人一眼能读懂的 C。
+- 服务接口的概念（方法、事件、字段）不依赖语言，SOME/IP 序列化、服务发现、状态机都是普通 C 代码能表达清楚的东西。
+
+## 分层
+
+```
+ 应用（各项目自己写，不在本仓；服务接口代码由 machining 生成）
+ ──────────────────────────────────────────────────────────────
+ 更新与安全    Ucm（OTA 编排）  Crypto  KeyM  SecBoot  Iam  IdsM
+ 服务          Dm（诊断）  Phm（健康管理）  Persistency  Log  TimeSync
+ 通信          Sm（服务管理）  SomeIp  SomeIpSd  Ipc（本机 IPC）  Net
+ 基础          Exec（运行管理）  Core（错误码）  Osal（操作系统抽象）
+ ──────────────────────────────────────────────────────────────
+ 操作系统：Linux / QNX（POSIX），AM261x 的 FreeRTOS；lwIP 以源码依赖引入
+```
+
+依赖只能向下；同层模块之间只经 `Sm` 转发。上层模块不知道下层跑在哪个 OS 上。
+
+## 目录
+
+```
+include/       所有模块的对外头文件（<Module>.h、<Module>_Types.h）
+src/
+  core/        Core：错误码
+  osal/        Osal 接口；osal/posix、osal/freertos 是两个移植
+  exec/        Exec：运行管理（机器状态、功能组状态）
+  com/         Sm、SomeIp、SomeIpSd、Ipc
+  service/     Log、Persistency、Phm、Dm、TimeSync
+  security/    Crypto、KeyM、SecBoot、Iam、IdsM
+  update/      Ucm
+ports/        主机参考移植（进程启动、服务发现的传输层）
+config/        配置工具的输出目录，不入库
+examples/      参考配置和参考应用
+test/          主机单元测试；test/config 是 machining 输出的样板配置
+tools/         检查脚本
+docs/          规范、架构、需求、路线、agent 约定
+```
+
+## 功能集群
+
+| 模块 | 对应 AP 功能集群 | 做什么 | 不做什么 |
+| --- | --- | --- | --- |
+| Exec | Execution Management | 机器状态（Startup、Running、Restart、Shutdown）和功能组状态机；进程的启动与停止由项目通过回调实现 | 不实现 AP 的功能组调度、资源报告 |
+| Osal | POSIX | 线程、互斥、条件变量、单调时钟、套接字、共享内存 | 不实现调度策略 |
+| Sm | Communication Management | 服务提供者/消费者的生命周期、实例可用性、订阅处理 | 不生成代码 |
+| SomeIp / SomeIpSd | SOME/IP 绑定 | SOME/IP 序列化与反序列化、服务发现（offer/find/subscribe/eventgroup） | 不做 E2E 保护（另立模块） |
+| Ipc | Communication Management（本机绑定） | 同一 SoC 上进程间通信，共享内存加无锁队列 | 不跨 SoC |
+| Persistency | Persistency | 键值存储和文件存储，掉电安全 | 不做文件系统 |
+| Log | Logging | 分级日志，stdout、文件或网络输出 | 不做日志分析 |
+| TimeSync | Time Synchronization | 基于 gPTP 的时间基，给应用一个统一时钟 | 不实现 gPTP 协议栈（用 linuxptp 或芯片 SDK） |
+| Dm | Diagnostics | SoC 侧 UDS 服务（经 DoIP），并把 MCU 的诊断转发到 chassis 的 Dcm | 不做刷写 MCU（由 Ucm 经 chassis FBL 完成） |
+| Phm | Health Monitoring | 进程健康监控、存活监督、故障反应 | 不做硬件看门狗驱动（项目移植） |
+| Crypto / KeyM | Crypto, Key Management | 对称/非对称加密、哈希、签名，密钥存储和生命周期；引擎对接芯片的安全模块（HSE、SE） | 不实现算法库（源码依赖引入） |
+| SecBoot | — | SoC 侧安全启动：校验应用镜像的签名，验证链交由项目的 ABL | 不做 Boot ROM |
+| Ucm | Update and Configuration Management | 软件包解析、A/B 分区切换、更新状态机、失败回滚；MCU 侧刷写交给 chassis FBL | 不做云端连接（OTA 客户端由项目实现） |
+| Iam | Identity and Access Management | 进程权限、对服务和资源的访问控制 | 不做用户管理 |
+| IdsM | Intrusion Detection | 本机入侵检测：异常请求、报文速率、服务滥用 | 不做云端 SOC |
+
+## 信息安全（与 chassis 共同完成）
+
+一个域控制器的信息安全由两半组成，两仓分工如下，接口约定以本表为准：
+
+| 功能 | chassis（MCU） | powertrain（SoC） |
+| --- | --- | --- |
+| 安全启动 | FBL 校验应用镜像的签名，验证链从 Boot ROM 或芯片安全模块的信任根开始 | SecBoot 校验 SoC 应用镜像，ABL 由项目移植；MCU 侧由 SoC 经 UCM 触发并校验 |
+| 安全刷新 | FBL 的 UDS 安全访问（0x27）、身份认证（0x29）、带签名/CMAC 的下载（0x34、0x36、0x37）、依赖检查（0x31） | Ucm 经 DoIP/CAN 向 MCU 发起刷写；对软件包做签名验证后才下发 |
+| 报文安全 | SecOC（CAN、LIN）：生成与校验新鲜值和 MAC | SecOC（以太网）：SOME/IP 报文的认证；网关转发时重新生成 MAC |
+| 密钥与算法 | 经 Crypto 接口调用芯片的安全模块（SHE、HSE、SE） | 同一接口约定；引擎对接 SoC 的安全模块或 OpenSSL |
+| 入侵检测 | IdsM：总线异常、诊断服务滥用 | IdsM：本机进程和网络异常 |
+| 访问控制 | 0x27、0x29 的权限控制 | Iam：进程对服务的访问控制 |
+
+## 可读性规则
+
+- 每个模块的核心逻辑放进一个主文件，任何一个文件控制在几百行内。
+- 状态机用显式的状态枚举和一张 `switch` 表达，不把状态藏进标志位的组合里；每个状态在头文件里有一行说明它等的什么、计的哪个时。
+- 消息只在相邻两层之间传递一次：接收时从帧拷到上层缓冲区，发送时从上层拷到帧，模块自己不缓存整条报文。
+- 时间统一换算成主函数周期数或毫秒数，所有超时都是"计到零"一个模式。
+- `machining` 生成的配置代码和接口代码必须像手写的一样可读：每个字段后面带说明注释，用有名字的常量而不是裸数字。
+
+## 参考与重写
+
+所有模块只依据公开标准（SOME/IP、SOME/IP-SD、ISO 21434、AUTOSAR SWS、RFC 5280、RFC 6234 等）实现。其他实现只用来在边界情况下做行为对照，不复制、不改写、不"照着重写"。
+
+## 关键技术选择
+
+| 问题 | 选择 | 理由 |
+| --- | --- | --- |
+| 操作系统 | `Osal` 适配层，对接 POSIX 和 FreeRTOS | 模块只依赖线程、互斥、时钟几个原语，重写 OS 没有收益 |
+| 通信协议 | 本仓实现 SOME/IP 和 SOME/IP-SD | 协议薄、可静态分配；vsomeip 等实现代码量大且依赖 C++ 和动态内存 |
+| 本机 IPC | 共享内存加无锁队列 | 零拷贝、确定延迟；不依赖 D-Bus 或 IPC 框架 |
+| 密码算法 | 源码依赖引入算法库，经 `Crypto` 接口调用 | 算法实现不自己写；接口自己做，保证可读和与 chassis 一致 |
+| 进程模型 | 每个 AA 一个进程，由 Exec 回调启动；本机 IPC 用共享内存 | 符合 AP 的隔离模型，又不需要 AP 的执行管理框架 |
+| 配置格式 | 与 `casting` 同一种文本形式，`machining` 读取后生成 C | agent 可读可写、可 diff；不走 ARXML |
+
+## 与 chassis 的分工
+
+| 层面 | chassis（MCU） | powertrain（SoC） |
+| --- | --- | --- |
+| 通信 | CAN、LIN、Eth 驱动，CanIf、LinIf、EthIf，PduR，Com，NM | SOME/IP、Sm、Ipc；TCP/IP 用 lwIP |
+| 诊断 | Dcm 服务端（UDS over CanTp / DoIP）和客户端 | Dm：SoC 侧 UDS over DoIP，转发到 MCU 的经 Dcm 客户端 |
+| 刷写 | FBL：MCU 自己的刷写 | Ucm：解析软件包、验证签名、切换分区；MCU 的刷写由 Ucm 调 chassis 的 Dcm 客户端完成 |
+| 存储 | NvM、Fee | Persistency |
+| 启动 | FBL 的安全启动链 | SecBoot 校验 SoC 应用镜像 |
+| 工具 | casting | machining |
+
+两仓的 issue 互链：一个功能在两仓各开一个 issue，正文互相引用。
+
+## 验证平台
+
+第一块验证硬件是手头的激光雷达控制器（TI AM261x 加 FPGA）和一台 Linux 开发板：SOME/IP 和服务发现先在主机上对通，再上 SoC；OTA 在 AM261x 的 Linux 核与 R5F 核之间联调。
+
+## 质量目标
+
+- MISRA C:2012 零偏离（受 POSIX 接口限制的偏离逐条登记）。
+- 单元测试达到语句覆盖和分支覆盖 100%，核心算法达到 MC/DC。
+- 每个模块有需求条目、设计说明和测试记录，可按 ISO 26262 整理成安全档案；信息安全部分按 ISO 21434 整理。
