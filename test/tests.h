@@ -15,5 +15,6 @@ int test_osal(void);
 int test_exec(void);
 int test_log(void);
 int test_ipc(void);
+int test_someip(void);
 
 #endif /* TESTS_H */

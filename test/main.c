@@ -20,6 +20,7 @@ int main(void)
     (void)test_exec();
     (void)test_log();
     (void)test_ipc();
+    (void)test_someip();
 
     printf("%d failures\n", Test_GetFailures());
 
