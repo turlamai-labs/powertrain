@@ -213,70 +213,95 @@ Core_ErrorType Osal_ClockGetMs(uint64_t *nowMs);
 Core_ErrorType Osal_SleepMs(uint32_t durationMs);
 
 /**
- *  Reads an atomic word.
- *  value Atomic word in shared memory. Must not be NULL.
- *  The current value; the read is ordered after every write that
+ * @brief Reads the monotonic clock of the operating system in nanoseconds.
+ * @param[out] nowNs Receives the time. Must not be NULL.
+ * @return CORE_E_OK, or CORE_E_INVALID_ARG for a NULL pointer.
+ * @reentrant Reentrant
+ * @isr Not callable from interrupt context
+ * @serviceId 0x1a
+ * @srs SRS_Osal_00008
+ */
+Core_ErrorType Osal_ClockGetNs(uint64_t *nowNs);
+
+/**
+ * @brief Blocks the calling thread until the monotonic clock reaches a time.
+ * @description The wait is absolute: a late caller returns at once instead
+ *              of sleeping, so a periodic caller never accumulates drift.
+ *              Signals do not end the wait early.
+ * @param[in] targetNs Time of the monotonic clock in nanoseconds.
+ * @return CORE_E_OK, CORE_E_NOT_OK when the clock cannot be read.
+ * @reentrant Reentrant
+ * @isr Not callable from interrupt context
+ * @serviceId 0x1b
+ * @srs SRS_Osal_00008
+ */
+Core_ErrorType Osal_SleepUntilNs(uint64_t targetNs);
+
+/**
+ * @brief Reads an atomic word.
+ * @param value Atomic word in shared memory. Must not be NULL.
+ * @return The current value; the read is ordered after every write that
  *         another process observed before it.
- *  Reentrant
- *  Callable from interrupt context
- *  0x15
- *  SRS_Osal_00006
+ * @reentrant Reentrant
+ * @isr Callable from interrupt context
+ * @serviceId 0x15
+ * @srs SRS_Osal_00006
  */
 uint32_t Osal_AtomicLoad(const volatile uint32_t *value);
 
 /**
- *  Writes an atomic word and orders it after every earlier write.
- *  value Atomic word in shared memory. Must not be NULL.
- *  content New value.
- *  Reentrant
- *  Callable from interrupt context
- *  0x16
- *  SRS_Osal_00006
+ * @brief Writes an atomic word and orders it after every earlier write.
+ * @param value Atomic word in shared memory. Must not be NULL.
+ * @param content New value.
+ * @reentrant Reentrant
+ * @isr Callable from interrupt context
+ * @serviceId 0x16
+ * @srs SRS_Osal_00006
  */
 void Osal_AtomicStore(volatile uint32_t *value, uint32_t content);
 
 /**
- *  Maps a named shared memory region into the process.
- *  memory Mapping object owned by the caller. Must not be NULL.
- *  name POSIX shared memory name; must start with a slash and
+ * @brief Maps a named shared memory region into the process.
+ * @param memory Mapping object owned by the caller. Must not be NULL.
+ * @param name POSIX shared memory name; must start with a slash and
  *            must not be NULL.
- *  size Size in bytes, greater than 0. Ignored when the region
+ * @param size Size in bytes, greater than 0. Ignored when the region
  *            exists and is larger.
- *  create Non-zero to create the region when it does not exist;
+ * @param create Non-zero to create the region when it does not exist;
  *            zero to fail with CORE_E_NOT_FOUND instead.
- *  CORE_E_OK: mapped. CORE_E_INVALID_ARG, CORE_E_NOT_FOUND,
+ * @return CORE_E_OK: mapped. CORE_E_INVALID_ARG, CORE_E_NOT_FOUND,
  *         CORE_E_RESOURCE_UNAVAILABLE when the OS refused the mapping.
- *  memory->address points to size readable and writable bytes; the
+ * @return memory->address points to size readable and writable bytes; the
  *       caller casts it to the region type of the user.
- *  Not reentrant (one object)
- *  Not callable from interrupt context
- *  0x17
- *  SRS_Osal_00007
+ * @reentrant Not reentrant (one object)
+ * @isr Not callable from interrupt context
+ * @serviceId 0x17
+ * @srs SRS_Osal_00007
  */
 Core_ErrorType Osal_SharedMemoryOpen(Osal_SharedMemoryType *memory, const char *name, uint32_t size, uint8_t create);
 
 /**
- *  Unmaps a shared memory region.
- *  memory Mapping opened by Osal_SharedMemoryOpen. Must not be NULL.
- *  CORE_E_OK, or CORE_E_INVALID_ARG for a NULL pointer.
- *  memory storage can be reused; the region itself stays until the
+ * @brief Unmaps a shared memory region.
+ * @param memory Mapping opened by Osal_SharedMemoryOpen. Must not be NULL.
+ * @return CORE_E_OK, or CORE_E_INVALID_ARG for a NULL pointer.
+ * @param memory storage can be reused; the region itself stays until the
  *       OS is restarted or unlink is requested.
- *  Not reentrant (one object)
- *  Not callable from interrupt context
- *  0x18
- *  SRS_Osal_00007
+ * @reentrant Not reentrant (one object)
+ * @isr Not callable from interrupt context
+ * @serviceId 0x18
+ * @srs SRS_Osal_00007
  */
 Core_ErrorType Osal_SharedMemoryClose(Osal_SharedMemoryType *memory);
 
 /**
- *  Removes a shared memory region by name after every user closed it.
- *  name POSIX shared memory name. Must not be NULL.
- *  CORE_E_OK, CORE_E_INVALID_ARG for a NULL pointer,
+ * @brief Removes a shared memory region by name after every user closed it.
+ * @param name POSIX shared memory name. Must not be NULL.
+ * @return CORE_E_OK, CORE_E_INVALID_ARG for a NULL pointer,
  *         CORE_E_NOT_FOUND when the name does not exist.
- *  Reentrant per name
- *  Not callable from interrupt context
- *  0x19
- *  SRS_Osal_00007
+ * @reentrant Reentrant per name
+ * @isr Not callable from interrupt context
+ * @serviceId 0x19
+ * @srs SRS_Osal_00007
  */
 Core_ErrorType Osal_SharedMemoryUnlink(const char *name);
 

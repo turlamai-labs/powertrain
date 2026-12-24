@@ -154,6 +154,14 @@ static void osal_clock_body(void)
     TEST_ASSERT((after - before) >= (uint64_t)OSAL_TEST_SLEEP_MS);
     TEST_ASSERT(Osal_ClockGetMs(nullClock) == CORE_E_INVALID_ARG);
     TEST_ASSERT(Osal_SleepMs(0U) == CORE_E_OK);
+
+    /* Nanosecond clock and absolute wait: a passed target returns at once. */
+    TEST_ASSERT(Osal_ClockGetNs(&before) == CORE_E_OK);
+    TEST_ASSERT(Osal_SleepUntilNs(before + 2000000ULL) == CORE_E_OK);
+    TEST_ASSERT(Osal_ClockGetNs(&after) == CORE_E_OK);
+    TEST_ASSERT((after - before) >= 2000000ULL);
+    TEST_ASSERT(Osal_SleepUntilNs(after - 1ULL) == CORE_E_OK);
+    TEST_ASSERT(Osal_ClockGetNs(NULL) == CORE_E_INVALID_ARG);
 }
 
 int test_osal(void)
