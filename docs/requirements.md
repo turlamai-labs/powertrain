@@ -50,6 +50,10 @@
 | SRS_Iam_00002 | Check 要求请求的权限位全部被同一规则持有，否则 CORE_E_NOT_ALLOWED 并累计拒绝数（供 IdsM 轮询）；可读进程对资源的权限位 | `iam_rules` |
 | SRS_Iam_00003 | 运行时可授权（并入已有规则或新建）和撤销（删位，无位的规则删除；无规则 CORE_E_NOT_FOUND） | `iam_rules` |
 | SRS_Iam_00004 | `Iam_SmAccess` 作为 Sm 访问钩子：资源 = 服务号与去掉事件位的方法/事件号，请求与响应要 INVOKE，通知要 NOTIFY | `iam_hook` |
+| SRS_Persistency_00001 | 存储区按块划分，一块一条记录（魔数、键号、长度、序号、前 12 字节头与值的 CRC-32）；打开时逐块检查，魔数、长度或 CRC 不符的记录忽略并计数，同键取序号最高的记录 | `pers_store` |
+| SRS_Persistency_00002 | Read 返回键的最新值；空键 CORE_E_NOT_FOUND，键越界或缓冲区不够 CORE_E_OUT_OF_RANGE | `pers_store` |
+| SRS_Persistency_00003 | Write 先把新记录写入空闲块并 flush，成功后才清除旧块的魔数并更新表，掉电时旧值或新值必保其一；无空闲块时先擦除非最新记录的块（擦除失败 CORE_E_COMMUNICATION_ERROR，全部是有效记录 CORE_E_RESOURCE_UNAVAILABLE）；Delete 清除魔数，EraseAll 擦除整个区域 | `pers_store`、`pers_powerfail`、`pers_wear` |
+| SRS_Persistency_00004 | 可读取打开后写入的记录数（磨损参考）和打开时忽略的损坏记录数 | `pers_store` |
 | SRS_SomeIpSd_00001 | 一个代理（Agent）同时承担服务端和客户端角色；传输是单个发送回调，收到的报文交给 Receive；对象和全部表由调用方静态分配 | `sd_offer`、`sd_discover` |
 | SRS_SomeIpSd_00002 | 代理写入自身的 IPv4 地址、服务发现端口和服务端口，发出的 Offer 和 Subscribe 据此携带端点选项 | `sd_offer`、`sd_discover` |
 | SRS_SomeIpSd_00003 | 收到带组播选项的订阅确认后，把组播地址和端口交给登记的回调 | `sd_discover` |
