@@ -8,7 +8,8 @@ add_executable(powertrain_test
     test_log.c
     test_ipc.c
     test_someip.c
-    test_sm.c)
+    test_sm.c
+    test_someipsd.c)
 
 target_include_directories(powertrain_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/config)
 target_link_libraries(powertrain_test PRIVATE powertrain_core)
