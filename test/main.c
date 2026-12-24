@@ -19,6 +19,7 @@ int main(void)
     (void)test_osal();
     (void)test_exec();
     (void)test_log();
+    (void)test_ipc();
 
     printf("%d failures\n", Test_GetFailures());
 

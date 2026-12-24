@@ -15,7 +15,11 @@
  * @misra MISRA C:2012 compliant. Deviations: none.
  */
 #include <errno.h>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
 #include <time.h>
+#include <unistd.h>
 
 #include "Core_Error.h"
 #include "Osal.h"
@@ -322,4 +326,116 @@ Core_ErrorType Osal_SleepMs(uint32_t durationMs)
     }
 
     return CORE_E_OK;
+}
+
+/* Shared memory and atomics. POSIX shared memory is a file in /dev/shm;
+ * the region is created with the requested size when it does not exist. */
+
+uint32_t Osal_AtomicLoad(const volatile uint32_t *value)
+{
+    return __atomic_load_n(value, __ATOMIC_ACQUIRE);
+}
+
+void Osal_AtomicStore(volatile uint32_t *value, uint32_t content)
+{
+    __atomic_store_n(value, content, __ATOMIC_RELEASE);
+}
+
+Core_ErrorType Osal_SharedMemoryOpen(Osal_SharedMemoryType *memory, const char *name, uint32_t size, uint8_t create)
+{
+    Core_ErrorType result = CORE_E_OK;
+    int descriptor = -1;
+    int flags = O_RDWR;
+
+    if ((memory == NULL) || (name == NULL) || (size == 0U))
+    {
+        result = CORE_E_INVALID_ARG;
+    }
+    else if (create != 0U)
+    {
+        flags |= O_CREAT;
+    }
+
+    if (result == CORE_E_OK)
+    {
+        descriptor = shm_open(name, flags, 0600);
+        if (descriptor < 0)
+        {
+            result = (errno == ENOENT) ? CORE_E_NOT_FOUND : CORE_E_RESOURCE_UNAVAILABLE;
+        }
+    }
+
+    if (result == CORE_E_OK)
+    {
+        struct stat status;
+        if ((fstat(descriptor, &status) == 0) && ((uint32_t)status.st_size < size))
+        {
+            if (ftruncate(descriptor, (off_t)size) != 0)
+            {
+                result = CORE_E_RESOURCE_UNAVAILABLE;
+            }
+        }
+        else if (fstat(descriptor, &status) != 0)
+        {
+            result = CORE_E_RESOURCE_UNAVAILABLE;
+        }
+    }
+
+    if (result == CORE_E_OK)
+    {
+        void *address = mmap(NULL, (size_t)size, PROT_READ | PROT_WRITE, MAP_SHARED, descriptor, 0);
+        if (address == MAP_FAILED)
+        {
+            result = CORE_E_RESOURCE_UNAVAILABLE;
+        }
+        else
+        {
+            memory->address = address;
+            memory->size = size;
+        }
+    }
+
+    if (descriptor >= 0)
+    {
+        (void)close(descriptor);
+    }
+
+    return result;
+}
+
+Core_ErrorType Osal_SharedMemoryClose(Osal_SharedMemoryType *memory)
+{
+    Core_ErrorType result = CORE_E_OK;
+
+    if (memory == NULL)
+    {
+        result = CORE_E_INVALID_ARG;
+    }
+    else if (munmap(memory->address, (size_t)memory->size) != 0)
+    {
+        result = CORE_E_NOT_OK;
+    }
+    else
+    {
+        memory->address = NULL;
+        memory->size = 0U;
+    }
+
+    return result;
+}
+
+Core_ErrorType Osal_SharedMemoryUnlink(const char *name)
+{
+    Core_ErrorType result = CORE_E_OK;
+
+    if (name == NULL)
+    {
+        result = CORE_E_INVALID_ARG;
+    }
+    else if (shm_unlink(name) != 0)
+    {
+        result = (errno == ENOENT) ? CORE_E_NOT_FOUND : CORE_E_NOT_OK;
+    }
+
+    return result;
 }
