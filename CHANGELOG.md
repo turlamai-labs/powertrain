@@ -19,4 +19,5 @@
 - `Crypto`：密码服务——密钥槽（用途位、代数）、AES-128-CBC/CMAC/GCM、SHA-256（一次与多段）、HMAC-SHA-256、随机数；算法由一次绑定的引擎表提供，栈内不实现算法。主机参考引擎 `ports/crypto/Crypto_OpenSsl.c` 在安装了 OpenSSL 时编译并用公开向量测试；逻辑测试用桩引擎。
 - `SecOC`：以太网报文保护——整条 SOME/IP 报文后追加 4 字节新鲜值和截断 AES-CMAC，经 `Crypto` 计算；接收端校验 CMAC 并拒绝重放（新鲜值必须更新），拒绝计数可读。`Sm` 绑定新增成对的保护/校验钩子（`Sm_BindingSetSecurity`），`SecOC_Bind` 一步安装。
 - `KeyM`：密钥管理——密钥槽的属主、用途与状态（EMPTY/READY/STAGED）；产线导入、HMAC-SHA-256 派生（不授予 EXPORT）、GCM 解包暂存与提交的两步更新、权限检查（供 Iam）、SHA-256 信任锚的安装与校验。
+- `SecBoot`：安全启动——镜像清单（证书经 KeyM 信任锚、签名经项目移植回调）、分块 SHA-256 与长度比对、A/B 槽的 TRIAL/VALID/BAD 状态与尝试回退、记录持久化接口。
 - 文档：架构（含与 `chassis` 的分工、信息安全的两半设计、SOVD 与 OTA 的完整链路、产品线划分）、路线（含信息安全、SOVD、更新与远程诊断阶段）、需求、agent 约定。

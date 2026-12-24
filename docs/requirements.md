@@ -81,3 +81,8 @@
 | SRS_KeyM_00007 | 删除：只有属主可删除，Crypto 槽擦除（代数保留），槽回到 EMPTY | `keym_provision` |
 | SRS_KeyM_00008 | 信任锚：证书的 SHA-256 指纹安装到锚表（0..最大值-1），供 SecBoot 与 Ucm 校验证书 | `keym_anchor` |
 | SRS_KeyM_00009 | 证书校验：指纹与任一已安装锚相同即通过并返回锚号，否则 CORE_E_STATE_VIOLATION；指纹比较恒定时间 | `keym_anchor` |
+| SRS_SecBoot_00001 | 一个实例对应一个 Crypto（镜像哈希）、一个 KeyM（信任锚）和项目移植的验签回调；两个槽的记录（状态、尝试次数）可由移植层持久化与恢复 | `secboot_init` |
+| SRS_SecBoot_00002 | 清单格式：魔数 "PWSB"、清单长度、镜像长度、镜像 SHA-256（大端）、证书长度、签名长度、证书、签名（覆盖 52 字节头部）；过短、魔数/长度不符、证书不在信任锚内、签名不符均 CORE_E_STATE_VIOLATION 并计数；验签通过后开始哈希 | `secboot_manifest` |
+| SRS_SecBoot_00003 | 镜像按任意分块送入 SHA-256，超过声明长度立即拒绝，Finish 比较哈希与长度（恒定时间）；不符 CORE_E_STATE_VIOLATION 并计数，拒绝数可读 | `secboot_image` |
+| SRS_SecBoot_00004 | 镜像校验通过后 ABL 把槽置为 TRIAL（尝试次数清零），应用启动后由 Exec 确认为 VALID；EMPTY 或 BAD 的槽不能确认 | `secboot_slot` |
+| SRS_SecBoot_00005 | 选择槽：优先尝试次数未达上限的 TRIAL 槽且本次选择计一次（移植层在跳转前持久化），否则选 VALID 槽；BAD、EMPTY 不选，无槽可选 CORE_E_NOT_FOUND 进入恢复模式；ReportFailure 直接置 BAD | `secboot_slot` |

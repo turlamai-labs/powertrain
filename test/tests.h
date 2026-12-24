@@ -23,6 +23,8 @@ int test_secoc(void);
 
 int test_keym(void);
 
+int test_secboot(void);
+
 #ifdef POWERTRAIN_HAVE_OPENSSL
 int test_crypto_vectors(void);
 #endif
