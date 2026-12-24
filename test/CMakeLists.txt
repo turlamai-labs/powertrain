@@ -9,9 +9,16 @@ add_executable(powertrain_test
     test_ipc.c
     test_someip.c
     test_sm.c
-    test_someipsd.c)
+    test_someipsd.c
+    test_crypto.c)
 
 target_include_directories(powertrain_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/config)
 target_link_libraries(powertrain_test PRIVATE powertrain_core)
+# The host engine runs the published vectors when OpenSSL is installed.
+if(OPENSSL_FOUND)
+    target_sources(powertrain_test PRIVATE test_crypto_vectors.c)
+    target_link_libraries(powertrain_test PRIVATE powertrain_crypto_openssl)
+    target_compile_definitions(powertrain_test PRIVATE POWERTRAIN_HAVE_OPENSSL=1)
+endif()
 
 add_test(NAME powertrain_unit_tests COMMAND powertrain_test)
