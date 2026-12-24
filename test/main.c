@@ -28,6 +28,10 @@ int main(void)
     (void)test_keym();
     (void)test_secboot();
     (void)test_iam();
+    (void)test_persistency();
+#ifdef POWERTRAIN_HAVE_PERSISTENCY_FILE
+    (void)test_persistency_file();
+#endif
     (void)test_idsm();
 #ifdef POWERTRAIN_HAVE_OPENSSL
     (void)test_crypto_vectors();

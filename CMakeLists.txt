@@ -48,6 +48,7 @@ add_library(powertrain_core STATIC
     src/security/SecBoot.c
     src/security/IdsM.c
     src/security/Iam.c
+    src/service/Persistency.c
     src/osal/posix/Osal_Posix.c)
 
 target_include_directories(powertrain_core PUBLIC include)
@@ -71,6 +72,14 @@ if(OPENSSL_FOUND)
     target_include_directories(powertrain_crypto_openssl PUBLIC ${CMAKE_SOURCE_DIR}/ports/crypto)
     target_include_directories(powertrain_crypto_openssl PRIVATE ${CMAKE_SOURCE_DIR}/test/config)
     target_link_libraries(powertrain_crypto_openssl PUBLIC powertrain_core OpenSSL::Crypto)
+endif()
+
+# File backend of the key-value store for POSIX hosts.
+if(UNIX)
+    add_library(powertrain_persistence_file STATIC ports/persistence/Persistency_File.c)
+    target_include_directories(powertrain_persistence_file PUBLIC ${CMAKE_SOURCE_DIR}/ports/persistence)
+    target_include_directories(powertrain_persistence_file PRIVATE ${CMAKE_SOURCE_DIR}/test/config)
+    target_link_libraries(powertrain_persistence_file PUBLIC powertrain_core)
 endif()
 
 if(POWERTRAIN_BUILD_TESTS)
