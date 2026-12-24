@@ -44,6 +44,7 @@ add_library(powertrain_core STATIC
     src/com/SomeIpSd.c
     src/security/Crypto.c
     src/security/SecOC.c
+    src/security/KeyM.c
     src/osal/posix/Osal_Posix.c)
 
 target_include_directories(powertrain_core PUBLIC include)
