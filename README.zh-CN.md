@@ -14,7 +14,7 @@
 | `src/core/` | Core：全模块共用的错误码 |
 | `src/osal/` | `Osal` 接口及移植（现在是 `posix`，`freertos` 待做） |
 | `src/exec/` | `Exec`：机器状态和功能组状态 |
-| `src/com/`、`src/service/`、`src/security/`、`src/update/` | 通信、服务、信息安全、更新（待做） |
+| `src/com/`、`src/service/`、`src/security/`、`src/update/`、`src/cloud/` | 通信、服务（含 SOVD）、信息安全、更新（含 OTA 客户端）、后端连接（待做） |
 | `test/` | 主机单元测试；`test/config` 是 `machining` 输出的样板配置 |
 | `tools/` | `check-headers.rkt`，注释规范检查器 |
 | `docs/` | 编码规范、架构、需求、路线、agent 约定 |
