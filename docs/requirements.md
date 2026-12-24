@@ -30,3 +30,8 @@
 | SRS_Ipc_00004 | 发送拷贝消息到下一个空槽；满时返回 CORE_E_BUSY，超长或空数据返回 CORE_E_INVALID_ARG，零长度消息有效 | `ipc_basic`、`ipc_invalid` |
 | SRS_Ipc_00005 | 接收按顺序拷出最早的消息；空时返回 CORE_E_BUSY，缓冲区不够时丢弃该消息并返回 CORE_E_NOT_OK | `ipc_basic`、`ipc_invalid` |
 | SRS_Ipc_00006 | 通道在线程间和经共享内存的进程间都保持顺序，不丢不重 | `ipc_threads`、`ipc_process` |
+| SRS_SomeIp_00001 | 提供 SOME/IP 的消息类型、返回码、消息标识（服务号 + 方法/事件号）和请求标识（客户端号 + 会话号）的定义与拆合 | `someip_id`、`someip_header` |
+| SRS_SomeIp_00002 | 提供负载写入器：uint8/16/32/64、int8/16/32/64、float、double、带 16 位长度的字符串、带 32 位长度的字节字段和 uint8/uint32 向量；大端编码；缓冲区满返回 CORE_E_OUT_OF_RANGE 且位置不变 | `someip_scalars`、`someip_variable`、`someip_bounds` |
+| SRS_SomeIp_00003 | 提供负载读取器，与写入器一一对应；负载提前结束时返回 CORE_E_NOT_OK 且位置不变；目标缓冲区不够返回 CORE_E_OUT_OF_RANGE | `someip_scalars`、`someip_bounds` |
+| SRS_SomeIp_00004 | 提供 16 字节头的序列化与反序列化，以及整条消息（头 + 负载）的序列化与解析；长度字段 = 8 + 负载长度 | `someip_header`、`someip_message` |
+| SRS_SomeIp_00005 | 解析消息时校验协议版本为 1、长度字段不小于 8、声明的长度不超过实际字节；不完整返回 CORE_E_NOT_OK，版本或长度字段错误返回 CORE_E_STATE_VIOLATION | `someip_message` |
