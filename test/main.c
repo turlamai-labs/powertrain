@@ -18,6 +18,7 @@ int main(void)
     (void)test_core();
     (void)test_osal();
     (void)test_exec();
+    (void)test_log();
 
     printf("%d failures\n", Test_GetFailures());
 
