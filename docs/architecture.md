@@ -29,6 +29,13 @@
 - 验签（ECDSA、RSA）不在栈内实现：`SecBoot_PortType.verifySignature` 由项目接 SoC 安全模块；主机测试用桩。
 - 两个槽 A/B：TRIAL 槽每次被选择计一次尝试，超过 `SECBOOT_TRIAL_MAX` 回退到 VALID 槽；`SecBoot_SlotSet/Get` 让移植层把记录持久化。与 chassis 的 FBL 安全启动（issue #4）分工：那边校验 MCU 应用的签名，这边校验 SoC 镜像。
 
+### Persistency 键值存储
+
+- 存储区由项目提供（`Persistency_PortType`：读、写、擦除、flush），可以是文件、Flash 分区或 RAM；区域按 `PERSISTENCY_BLOCK_SIZE` 分块，一块一条记录：20 字节头（魔数、键号、长度、序号、CRC-32）加值。
+- 写入是写前日志：新记录写进空闲块并 flush，成功后才清除旧块的魔数。掉电时旧记录或新记录必有一个完整，打开时同键取序号最高的完整记录，CRC 不符的记录忽略并计数。
+- 清除魔数的块要擦除后才能重写（Flash 不能就地覆盖）；没有空闲块时先擦除所有不是最新记录的块。记录数和损坏数可读，供磨损评估和 IdsM 使用。
+- 主机参考后端 `ports/persistence/Persistency_File.c`（pread/pwrite/fsync），在 POSIX 主机上编译并测试；Ucm 用它保存更新状态。
+
 ### Iam 访问控制
 
 - 规则是一条「进程、资源、权限位」；资源号由各模块拼成：Sm 用服务号（高 16 位）与方法或事件号（低 16 位，去掉事件位），Ipc 用通道号，Dm 用数据标识符。权限位分 READ/WRITE/INVOKE/NOTIFY/SEND/RECEIVE。

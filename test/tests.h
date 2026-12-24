@@ -26,6 +26,10 @@ int test_keym(void);
 int test_secboot(void);
 
 int test_iam(void);
+int test_persistency(void);
+#ifdef POWERTRAIN_HAVE_PERSISTENCY_FILE
+int test_persistency_file(void);
+#endif
 int test_idsm(void);
 
 #ifdef POWERTRAIN_HAVE_OPENSSL
