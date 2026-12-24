@@ -35,3 +35,12 @@
 | SRS_SomeIp_00003 | 提供负载读取器，与写入器一一对应；负载提前结束时返回 CORE_E_NOT_OK 且位置不变；目标缓冲区不够返回 CORE_E_OUT_OF_RANGE | `someip_scalars`、`someip_bounds` |
 | SRS_SomeIp_00004 | 提供 16 字节头的序列化与反序列化，以及整条消息（头 + 负载）的序列化与解析；长度字段 = 8 + 负载长度 | `someip_header`、`someip_message` |
 | SRS_SomeIp_00005 | 解析消息时校验协议版本为 1、长度字段不小于 8、声明的长度不超过实际字节；不完整返回 CORE_E_NOT_OK，版本或长度字段错误返回 CORE_E_STATE_VIOLATION | `someip_message` |
+| SRS_Sm_00001 | 提供服务标识（服务号 + 实例号）、代理状态、订阅状态、调用状态的类型定义，所有缓冲区由配置决定，运行期不分配内存 | `sm_binding` |
+| SRS_Sm_00002 | 一个绑定（Binding）挂一个传输回调，上面登记代理和骨架；登记幂等，满了返回 CORE_E_RESOURCE_UNAVAILABLE；注销保持其余顺序 | `sm_binding` |
+| SRS_Sm_00003 | 收到的报文按类型分发：请求→同服务号的骨架，响应/错误→等待该请求号的代理，通知→订阅了该事件的代理；无人接收返回 CORE_E_NOT_FOUND，畸形报文返回 CORE_E_STATE_VIOLATION | `sm_request`、`sm_reject`、`sm_event`、`sm_invalid` |
+| SRS_Sm_00004 | 代理创建后为 INITIAL，由服务发现置为可用/不可用；不可用时不能发请求；失去服务时所有挂起调用立即超时、订阅置为 STOPPED | `sm_reject`、`sm_timeout`、`sm_event` |
+| SRS_Sm_00005 | 代理方法调用：请求号 = 客户端号 << 16 \| 会话号，会话号递增且跳过 0；每次调用占一个槽位（满则 CORE_E_RESOURCE_UNAVAILABLE）；超时按 tick 递减（0 为永久等待）；GetReply 在挂起时 CORE_E_BUSY、超时 CORE_E_TIMEOUT、错误响应 CORE_E_NOT_OK 并带回返回码；Cancel 释放槽位；传输失败 CORE_E_COMMUNICATION_ERROR 且不占槽位 | `sm_request`、`sm_transport`、`sm_timeout` |
+| SRS_Sm_00006 | 代理订阅：Subscribe 置 PENDING（由服务发现确认后 SetSubscribed ACTIVE），只有 ACTIVE 的订阅才保存通知；新通知覆盖未读取的旧通知；GetEvent 无数据 CORE_E_BUSY；Unsubscribe 释放槽位 | `sm_event` |
+| SRS_Sm_00007 | 骨架由服务发现控制 Offered；未提供时的请求回 E_UNKNOWN_SERVICE；StopOffer 清空请求队列和客户端列表 | `sm_reject`、`sm_queue` |
+| SRS_Sm_00008 | 骨架请求队列按到达顺序出队（满则丢弃、计数并回 E_NOT_OK）；接口版本不符回 E_WRONG_INTERFACE_VERSION；SendResponse 对 fire-and-forget 请求不发报文；未提供或未登记时 CORE_E_NOT_ALLOWED | `sm_request`、`sm_reject`、`sm_queue` |
+| SRS_Sm_00009 | 骨架按客户端列表发送通知（请求号 = 客户端号 << 16）；AddClient 幂等、满了 CORE_E_RESOURCE_UNAVAILABLE；RemoveClient 后不再收到 | `sm_event` |

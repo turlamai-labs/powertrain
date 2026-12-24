@@ -40,6 +40,7 @@ add_library(powertrain_core STATIC
     src/service/Log.c
     src/com/Ipc.c
     src/com/SomeIp.c
+    src/com/Sm.c
     src/osal/posix/Osal_Posix.c)
 
 target_include_directories(powertrain_core PUBLIC include)
