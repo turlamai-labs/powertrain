@@ -23,7 +23,8 @@ Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、�
  应用（各项目自己写，不在本仓；服务接口代码由 machining 生成）
  ──────────────────────────────────────────────────────────────
  更新与安全    Ucm（OTA 编排）  Crypto  KeyM  SecBoot  Iam  IdsM
- 服务          Dm（诊断）  Phm（健康管理）  Persistency  Log  TimeSync
+ 服务          Dm（UDS）  Sovd（车辆 API，ISO 17978）  Phm  Persistency  Log  TimeSync
+ 云端连接      Ota（OTA 客户端）  Connectivity（到后端的 TLS 通道）
  通信          Sm（服务管理）  SomeIp  SomeIpSd  Ipc（本机 IPC）  Net
  基础          Exec（运行管理）  Core（错误码）  Osal（操作系统抽象）
  ──────────────────────────────────────────────────────────────
@@ -41,9 +42,10 @@ src/
   osal/        Osal 接口；osal/posix、osal/freertos 是两个移植
   exec/        Exec：运行管理（机器状态、功能组状态）
   com/         Sm、SomeIp、SomeIpSd、Ipc
-  service/     Log、Persistency、Phm、Dm、TimeSync
+  service/     Log、Persistency、Phm、Dm、Sovd、TimeSync
   security/    Crypto、KeyM、SecBoot、Iam、IdsM
-  update/      Ucm
+  update/      Ucm、Ota
+  cloud/       Connectivity（TLS 通道、设备身份）
 ports/        主机参考移植（进程启动、服务发现的传输层）
 config/        配置工具的输出目录，不入库
 examples/      参考配置和参考应用
@@ -68,9 +70,34 @@ docs/          规范、架构、需求、路线、agent 约定
 | Phm | Health Monitoring | 进程健康监控、存活监督、故障反应 | 不做硬件看门狗驱动（项目移植） |
 | Crypto / KeyM | Crypto, Key Management | 对称/非对称加密、哈希、签名，密钥存储和生命周期；引擎对接芯片的安全模块（HSE、SE） | 不实现算法库（源码依赖引入） |
 | SecBoot | — | SoC 侧安全启动：校验应用镜像的签名，验证链交由项目的 ABL | 不做 Boot ROM |
-| Ucm | Update and Configuration Management | 软件包解析、A/B 分区切换、更新状态机、失败回滚；MCU 侧刷写交给 chassis FBL | 不做云端连接（OTA 客户端由项目实现） |
+| Ucm | Update and Configuration Management | 软件包解析、A/B 分区切换、更新状态机、失败回滚；MCU 侧刷写交给 chassis FBL | 不连云端，软件包由 Ota 下载 |
+| Ota | — | OTA 客户端：向 `dispatch` 后端登记设备和软件版本、检查任务、分块下载（断点续传、TLS、设备证书）、上报进度和结果；下载完交给 Ucm | 不做任务编排（后端的事） |
+| Connectivity | — | 到后端的出站 TLS 通道（设备证书、重连、心跳），Ota 和远程诊断共用 | 不做协议业务 |
+| Sovd | Service-Oriented Vehicle Diagnostics（ISO 17978） | 车辆侧 SOVD 服务：REST/JSON over HTTPS 与 WebSocket，资源覆盖车辆、应用、故障（读 DTC、冻结帧）、数据（读写信号和服务）、配置、日志、更新（代理到 Ucm）和远程诊断入口 | 不替代 Dm：MCU 的 UDS 由 Sovd 经 Dm 转发 |
 | Iam | Identity and Access Management | 进程权限、对服务和资源的访问控制 | 不做用户管理 |
 | IdsM | Intrusion Detection | 本机入侵检测：异常请求、报文速率、服务滥用 | 不做云端 SOC |
+
+## SOVD、远程诊断与 OTA 的完整链路
+
+这一块分三层，车端在本仓，后端单独一个仓库 `dispatch`（见"产品线与仓库划分"）：
+
+```
+ 工程师 / 浏览器 / agent
+        │ HTTPS（dispatch 的 REST API 与 Web 控制台）
+        ▼
+ dispatch（Racket）：车辆与软件登记、OTA 活动编排、远程诊断会话、软件包签名与分发
+        │ 出站 TLS / WebSocket（车辆主动连接，设备证书）
+        ▼
+ 车端 powertrain：Connectivity 通道 ── Ota（下载、上报）── Ucm（安装、回滚）
+                                      └─ Sovd（远程诊断入口）── Dm ── chassis Dcm ── MCU
+```
+
+链路约定：
+
+- 软件包由 `machining` 打包并签名，`dispatch` 只分发和验签，不生成镜像。
+- 车端主动出站连接，后端不主动连车；所有请求经设备证书双向认证。
+- 远程诊断在车端以 SOVD 资源暴露，后端只做会话代理和记录；诊断语义在车端，不在云端。
+- OTA 任务的进度以车端上报为准，后端只记录状态，不推断。
 
 ## 信息安全（与 chassis 共同完成）
 
@@ -108,12 +135,24 @@ docs/          规范、架构、需求、路线、agent 约定
 | 进程模型 | 每个 AA 一个进程，由 Exec 回调启动；本机 IPC 用共享内存 | 符合 AP 的隔离模型，又不需要 AP 的执行管理框架 |
 | 配置格式 | 与 `casting` 同一种文本形式，`machining` 读取后生成 C | agent 可读可写、可 diff；不走 ARXML |
 
-## 与 chassis 的分工
+## 产品线与仓库划分
+
+| 仓库 | 语言 | 放什么 | 为什么单独一个仓 |
+| --- | --- | --- | --- |
+| `chassis` | C | MCU 侧基础软件栈、FBL | 跑在 MCU 上，与 SoC 栈的 OS、编译器、测试平台都不同 |
+| `casting` | Racket | chassis 的配置工具 | 工具与栈分仓，工具可独立发版 |
+| `powertrain` | C | SoC 侧基础软件栈、SOVD 车端服务、OTA 客户端 | 同上 |
+| `machining` | Racket | powertrain 的配置与接口代码生成、OTA 软件包打包与签名 | 同上 |
+| `dispatch` | Racket | 后端：车辆与软件登记、OTA 活动编排、远程诊断会话、软件包分发、Web 控制台、给 agent 的 REST API | 服务端产品，部署、客户、发版节奏与车端无关；不放在车端仓里，避免车端代码被后端依赖污染 |
+
+判断标准：跑在车上的、受 MISRA 和 ISO 26262 约束的代码进车端仓；在服务器上跑的、用数据库和 Web 技术的进后端仓；构建期用的工具进工具仓。一个功能跨三层时（例如 OTA），每层各有一个模块，接口约定写在本文件里。
+
+### 与 chassis 的分工
 
 | 层面 | chassis（MCU） | powertrain（SoC） |
 | --- | --- | --- |
 | 通信 | CAN、LIN、Eth 驱动，CanIf、LinIf、EthIf，PduR，Com，NM | SOME/IP、Sm、Ipc；TCP/IP 用 lwIP |
-| 诊断 | Dcm 服务端（UDS over CanTp / DoIP）和客户端 | Dm：SoC 侧 UDS over DoIP，转发到 MCU 的经 Dcm 客户端 |
+| 诊断 | Dcm 服务端（UDS over CanTp / DoIP）和客户端 | Dm：SoC 侧 UDS over DoIP，转发到 MCU 的经 Dcm 客户端；Sovd 是对外的统一诊断入口 |
 | 刷写 | FBL：MCU 自己的刷写 | Ucm：解析软件包、验证签名、切换分区；MCU 的刷写由 Ucm 调 chassis 的 Dcm 客户端完成 |
 | 存储 | NvM、Fee | Persistency |
 | 启动 | FBL 的安全启动链 | SecBoot 校验 SoC 应用镜像 |
@@ -123,7 +162,7 @@ docs/          规范、架构、需求、路线、agent 约定
 
 ## 验证平台
 
-第一块验证硬件是手头的激光雷达控制器（TI AM261x 加 FPGA）和一台 Linux 开发板：SOME/IP 和服务发现先在主机上对通，再上 SoC；OTA 在 AM261x 的 Linux 核与 R5F 核之间联调。
+第一块验证硬件是手头的激光雷达控制器（TI AM261x 加 FPGA）和一台 Linux 开发板：SOME/IP 和服务发现先在主机上对通，再上 SoC；OTA 在 AM261x 的 Linux 核与 R5F 核之间联调；端到端的 OTA 和远程诊断用 `dispatch` 在开发机上跑一个实例对通。
 
 ## 质量目标
 
