@@ -44,3 +44,14 @@
 | SRS_Sm_00007 | 骨架由服务发现控制 Offered；未提供时的请求回 E_UNKNOWN_SERVICE；StopOffer 清空请求队列和客户端列表 | `sm_reject`、`sm_queue` |
 | SRS_Sm_00008 | 骨架请求队列按到达顺序出队（满则丢弃、计数并回 E_NOT_OK）；接口版本不符回 E_WRONG_INTERFACE_VERSION；SendResponse 对 fire-and-forget 请求不发报文；未提供或未登记时 CORE_E_NOT_ALLOWED | `sm_request`、`sm_reject`、`sm_queue` |
 | SRS_Sm_00009 | 骨架按客户端列表发送通知（请求号 = 客户端号 << 16）；AddClient 幂等、满了 CORE_E_RESOURCE_UNAVAILABLE；RemoveClient 后不再收到 | `sm_event` |
+| SRS_SomeIpSd_00001 | 一个代理（Agent）同时承担服务端和客户端角色；传输是单个发送回调，收到的报文交给 Receive；对象和全部表由调用方静态分配 | `sd_offer`、`sd_discover` |
+| SRS_SomeIpSd_00002 | 代理写入自身的 IPv4 地址、服务发现端口和服务端口，发出的 Offer 和 Subscribe 据此携带端点选项 | `sd_offer`、`sd_discover` |
+| SRS_SomeIpSd_00003 | 收到带组播选项的订阅确认后，把组播地址和端口交给登记的回调 | `sd_discover` |
+| SRS_SomeIpSd_00004 | 提供方可登记事件组（可带组播地址和端口），登记提供的服务号必须存在（否则 CORE_E_NOT_FOUND），表满 CORE_E_RESOURCE_UNAVAILABLE | `sd_invalid` |
+| SRS_SomeIpSd_00005 | StartProviding 置骨架 Offered 并按初始等待（随机延迟）、重复（间隔翻倍）、主阶段（固定周期）发送带端点选项的 Offer；StopProviding 发 TTL=0 的 Offer 并停止；传输失败 CORE_E_COMMUNICATION_ERROR | `sd_offer`、`sd_reject` |
+| SRS_SomeIpSd_00006 | 使用方登记事件组及其事件，StartRequiring 在服务不可用时按同样的阶段发 Find（实例和版本可为任意）；收到匹配的 Offer 置代理可用、刷新 TTL、对每个事件组发 Subscribe；StopRequiring 发 TTL=0 的 Subscribe 并置代理不可用 | `sd_discover`、`sd_expiry`、`sd_invalid` |
+| SRS_SomeIpSd_00007 | 服务端只接受登记过的客户端地址；Subscribe 按地址找到客户端号加入骨架列表、登记订阅 TTL、回带 TTL 的 Ack（事件组有组播则带组播选项）；未知客户端、未知事件组或畸形 Subscribe 回 TTL=0 的 Ack；Subscribe TTL=0 或订阅过期时移除客户端 | `sd_discover`、`sd_reject`、`sd_expiry` |
+| SRS_SomeIpSd_00008 | 客户端收到 Ack：TTL≠0 置订阅 ACTIVE 并把事件置 ACTIVE，TTL=0 置 STOPPED；服务端停止 Offer 或 Offer TTL 过期置代理不可用 | `sd_discover`、`sd_expiry` |
+| SRS_SomeIpSd_00009 | 报文格式：MessageId 0xFFFF8100、RequestId 0、接口版本 1；负载为标志、16 字节条目（类型、选项数、首选项索引、服务号、实例号、主版本、24 位 TTL、事件组）和选项数组长度及选项；选项为长度 9 的 IPv4 端点（地址、UDP、端口） | `sd_offer`、`sd_discover` |
+| SRS_SomeIpSd_00010 | Receive 校验头（服务号、REQUEST、协议版本、返回码）和条目/选项边界，畸形报文返回 CORE_E_STATE_VIOLATION，不匹配的 Find/Offer 不回答 | `sd_reject`、`sd_invalid` |
+| SRS_SomeIpSd_00011 | MainFunction 每 tick 推进：Offer/Find 阶段定时器、服务端订阅 TTL、客户端 Offer TTL；每 tick 为 10 ms | `sd_offer`、`sd_expiry` |
