@@ -54,6 +54,10 @@
 | SRS_Persistency_00002 | Read 返回键的最新值；空键 CORE_E_NOT_FOUND，键越界或缓冲区不够 CORE_E_OUT_OF_RANGE | `pers_store` |
 | SRS_Persistency_00003 | Write 先把新记录写入空闲块并 flush，成功后才清除旧块的魔数并更新表，掉电时旧值或新值必保其一；无空闲块时先擦除非最新记录的块（擦除失败 CORE_E_COMMUNICATION_ERROR，全部是有效记录 CORE_E_RESOURCE_UNAVAILABLE）；Delete 清除魔数，EraseAll 擦除整个区域 | `pers_store`、`pers_powerfail`、`pers_wear` |
 | SRS_Persistency_00004 | 可读取打开后写入的记录数（磨损参考）和打开时忽略的损坏记录数 | `pers_store` |
+| SRS_Ucm_00001 | Ucm 依赖 Crypto（镜像哈希）、KeyM（信任锚）、可选的 Persistency（更新状态）和项目移植接口（写镜像、激活、确认、回滚、验签）；初始化时从 Persistency 恢复状态（IDLE/ACTIVATED），没有 Persistency 时只在内存保存 | `ucm_state` |
+| SRS_Ucm_00002 | 软件包 = 32 字节头（魔数 PWUP、格式版本、组件数、清单/证书/签名长度）+ 清单（每组件 40 字节：组件号、槽位、镜像长度、SHA-256）+ 证书 + 对头和清单的签名；证书必须是 KeyM 信任锚且验签通过；魔数或长度不符 CORE_E_STATE_VIOLATION，版本不符 CORE_E_NOT_SUPPORTED，激活状态下拒绝新包 CORE_E_BUSY | `ucm_package`、`ucm_reject` |
+| SRS_Ucm_00003 | 镜像分块写入时同步哈希并交给移植接口；超过清单长度或写入失败即判失败并计数，并释放哈希流；VerifyImage 比较长度与 SHA-256，不符判失败；拒绝数可读供 IdsM | `ucm_package`、`ucm_reject` |
+| SRS_Ucm_00004 | Activate 要求全部组件已校验，经移植接口切换启动槽并把 ACTIVATED 持久化；应用启动正常后 Confirm（回到 IDLE），启动失败 Rollback（回到 IDLE）；两者只在 ACTIVATED 下允许，状态和拒绝数可读 | `ucm_package`、`ucm_state` |
 | SRS_SomeIpSd_00001 | 一个代理（Agent）同时承担服务端和客户端角色；传输是单个发送回调，收到的报文交给 Receive；对象和全部表由调用方静态分配 | `sd_offer`、`sd_discover` |
 | SRS_SomeIpSd_00002 | 代理写入自身的 IPv4 地址、服务发现端口和服务端口，发出的 Offer 和 Subscribe 据此携带端点选项 | `sd_offer`、`sd_discover` |
 | SRS_SomeIpSd_00003 | 收到带组播选项的订阅确认后，把组播地址和端口交给登记的回调 | `sd_discover` |
