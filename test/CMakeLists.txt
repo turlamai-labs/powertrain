@@ -31,11 +31,13 @@ add_executable(powertrain_test
     test_ota.c
     test_rdiag.c
     test_bridge.c
-    config/Bridge_Cfg.c)
+    config/Bridge_Cfg.c
+    test_dds.c
+    config/Dds_Cfg.c)
 
 # The UDP transport of the link runs on POSIX hosts only.
 if(UNIX)
-    target_sources(powertrain_test PRIVATE ../ports/host/Bridge_Udp.c)
+    target_sources(powertrain_test PRIVATE ../ports/host/Bridge_Udp.c ../ports/host/Dds_Udp.c)
 endif()
 
 target_include_directories(powertrain_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/config ${CMAKE_CURRENT_SOURCE_DIR}/../ports/host)

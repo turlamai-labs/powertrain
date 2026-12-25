@@ -175,3 +175,13 @@
 | SRS_Bridge_00009 | 序号：接收方记录期望的下一个序号，序号不连续的帧计入 `FramesOutOfSequence` 但照常交付；序号在 0xFFFF 回绕 | `bridge_receive_shapes` |
 | SRS_Bridge_00010 | E2E：`Bridge_SetProtection` 安装或移除一对保护/校验钩子（成对，否则 `CORE_E_INVALID_ARG`）；发送时钩子把尾部追加到负载之后并置 E2E 标志，钩子失败返回 `CORE_E_STATE_VIOLATION`；接收时校验失败的帧计入 `FramesUnprotected` 且不交付 | `bridge_protection` |
 | SRS_Bridge_00011 | 统计与异常：`Bridge_GetStatistics` 返回已发、已收、损坏、乱序、溢出字节、被拒通道、保护失败七类计数；接收环放不下的字节计入 `BytesOverflown`、丢弃环内内容并返回 `CORE_E_RESOURCE_UNAVAILABLE`，之后的合法帧照常接收 | `bridge_overflow`、`bridge_development_errors` |
+| SRS_Dds_00001 | 绑定：`Dds` 是 `Sm` 的第二个绑定，用 RTPS 2.3 over UDP 与配置里列出的对端参与者交换样例；样例负载是 `Sm` 序列化后的整条 SOME/IP 报文，对 `Dds` 不透明；一个参与者可有多个绑定，每个绑定经一个写者发送（`Dds_BindingInit`），读者用 `Dds_ForwardToBinding` 把样例交给绑定 | `dds_request_and_response_through_sm` |
+| SRS_Dds_00002 | 线上格式：数据报为 20 字节 RTPS 头（`"RTPS"`、版本 2/3、厂商 id、GUID 前缀）加若干子消息（4 字节头：种类、标志、长度）；只写大端；DATA 内联 20 字节后为负载，HEARTBEAT 体 28、ACKNACK 体 28、GAP 体 32 字节；序号从 1 起，写者每写一条加一 | `dds_data_datagram_is_well_formed` |
+| SRS_Dds_00003 | 配置与生命周期：`Dds_Init` 校验配置（写者和读者数量不超上限、实体 kind 为 0x03/0x04、写回调非空、读者监听器非空、心跳周期非 0），不合法返回 `CORE_E_INVALID_ARG`；`Dds_DeInit` 后各服务返回 `CORE_E_NOT_INITIALIZED` | `dds_init_rejects_broken_configuration`、`dds_development_errors` |
+| SRS_Dds_00004 | 写：`Dds_Write` 的写者必须存在（否则 `CORE_E_NOT_FOUND`），负载 1..`DDS_PAYLOAD_MAX` 字节（否则 `CORE_E_OUT_OF_RANGE`）；向该写者的每个对端定位器发一个 DATA；可靠或 `TRANSIENT_LOCAL` 写者把样例存入历史环；写回调拒绝返回 `CORE_E_COMMUNICATION_ERROR` | `dds_data_datagram_is_well_formed`、`dds_development_errors` |
+| SRS_Dds_00005 | 可靠读者的顺序：序号等于期望值即交付并加一；小于期望值计重复不交付；大于期望值即缺口——丢弃并计缺口，向写者发 ACKNACK 索取 `[expected..sn]`；不做乱序缓存 | `dds_in_order_delivery_and_duplicates`、`dds_gap_is_requested_and_retransmitted` |
+| SRS_Dds_00006 | 重传：写者收到 ACKNACK 按位图从历史重传对应序号到 ACKNACK 来源定位器，每条计一次重传；历史中没有的序号不重传 | `dds_gap_is_requested_and_retransmitted` |
+| SRS_Dds_00007 | 心跳：可靠写者每 `HeartbeatTicks` 次 `Dds_MainFunction` 发 HEARTBEAT（历史非空时）；读者收到后把期望值推进到 first（不低于）、对 `[expected..last]` 发 ACKNACK，并把该写者视为活着 | `dds_heartbeat_reports_missing_samples` |
+| SRS_Dds_00008 | GAP 与尽力而为：读者收到 GAP 把期望值推进到 gapStart；`BEST_EFFORT` 读者收到什么交付什么，不发 ACKNACK | `dds_gap_submessage_advances_the_expected_sequence`、`dds_best_effort_reader_delivers_what_arrives` |
+| SRS_Dds_00009 | 截止期与统计：读者的 `DeadlineTicks` 非 0 时，连续这么多滴答没有该写者的 DATA 或 HEARTBEAT 即上报 `DDS_DEADLINE_MISSED`；`Dds_GetWriterStats`/`Dds_GetReaderStats` 返回已发、重传、已收、已交付、重复、缺口计数 | `dds_deadline_missed_is_reported`、`dds_in_order_delivery_and_duplicates` |
+| SRS_Dds_00010 | 传输与容错：传输是写回调和可空的轮询读回调；`Dds_Receive` 拒绝非 RTPS、小端、长度不符或对端未配置的数据报并计入 `Rejected`，其余子消息继续解析；`Dds_MainFunction` 轮询传输、发心跳、监控截止期；`ports/host/Dds_Udp.c` 为主机参考传输 | `dds_polled_transport_feeds_both_sides`、`dds_udp_transport_carries_a_datagram` |
