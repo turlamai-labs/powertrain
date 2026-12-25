@@ -27,7 +27,9 @@ add_executable(powertrain_test
     test_net.c
     test_sovd.c
     test_json.c
-    test_conn.c)
+    test_conn.c
+    test_ota.c
+    test_ota.c)
 
 target_include_directories(powertrain_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/config)
 target_link_libraries(powertrain_test PRIVATE powertrain_core)
