@@ -31,4 +31,5 @@
 - `E2E`：端到端保护——AUTOSAR Profile 1/2/4/5 的 Protect/Check（计数器、Data ID、CRC，状态 OK/OKSOMELOST/REPEATED/WRONGCRC/SYNCERR），与其他 AUTOSAR E2E 实现互通。
 - `Phm`：进程健康监控——Alive、Deadline、逻辑三类监督按检查点上报，首次违规调用反应回调并把实体置为 FAILED（之后检查点忽略），项目重启后 `Restart` 重新开始；状态与失败数可读。
 - `Dm`：SoC 侧诊断——UDS 服务器（会话、安全访问 seed/key 与锁定、读写 DID、例程控制、DTC 读取与清除、复位）经 DoIP 收发，DID/例程可按目标转发到 chassis 的 Dcm；S3 超时回默认会话。
+- `Net`：套接字抽象——固定池的 TCP/UDP 套接字，监听/接受/连接都带等待上界，收发超时、选项、poll 多路复用与回调登记；POSIX 后端用 BSD 套接字。
 - 文档：架构（含与 `chassis` 的分工、信息安全的两半设计、SOVD 与 OTA 的完整链路、产品线划分）、路线（含信息安全、SOVD、更新与远程诊断阶段）、需求、agent 约定。

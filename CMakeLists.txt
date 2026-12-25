@@ -56,6 +56,7 @@ add_library(powertrain_core STATIC
     src/service/Persistency.c
     src/service/Phm.c
     src/update/Ucm.c
+    src/net/posix/Net_Posix.c
     src/osal/posix/Osal_Posix.c)
 
 target_include_directories(powertrain_core PUBLIC include)
