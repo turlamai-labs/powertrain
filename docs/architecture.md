@@ -59,6 +59,13 @@
 - 传感器两种信号：模块主动上报的事件（`IdsM_Report`，如 SecOC 拒绝、KeyM 权限拒绝、Ucm 验签失败）和轮询的计数器（如 `SecOC_GetDropCount`），每拍把增量写入窗口环。
 - 窗口内增量达到阈值触发一次告警回调（严重度 LOW/MEDIUM/HIGH），降到阈值四分之一以下解除；项目把告警经 SOVD 上报后端，HIGH 级可由项目直接处置。
 
+### TimeSync 时间同步
+
+- 全局时间用一个线性模型表示：同步时间 = 单调时钟 + 偏移 + 速率修正累计的漂移。样本（gPTP 的 FollowUp、协处理器的 StbM 回调、后端时间）经 `TimeSync_Update` 刷新偏移，时间源报告的本振频差经 `TimeSync_SetRate` 以 ppb 修正；改速率时先把已累计的漂移折入偏移，时间不跳。
+- 截止时刻永远等在单调时钟上：`TimeSync_ToMonotonic` 把同步时间上的时刻换算到单调时钟，再交给 `Osal_SleepUntilNs` 绝对等待，所以同步源跳变时调度不会跳。
+- 超过配置的时间没有样本进入 HOLDOVER 并计一次丢失，模型继续自由运行；状态（UNSYNC/SYNC/HOLDOVER）和计数（样本、丢失、跳变）供 SOVD 和 Phm 读取。
+
+
 ## 定位
 
 Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、面向服务通信、存储、诊断、更新和信息安全。它对应 Adaptive AUTOSAR 的功能集群，但不依赖 AP 的工具链和 ARXML：模块按 AP 的分层和命名组织，接口保持可比对，项目通过配置工具 `machining` 生成配置代码和服务接口代码后直接编译。
