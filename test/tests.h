@@ -34,6 +34,7 @@ int test_persistency_file(void);
 int test_idsm(void);
 int test_timesync(void);
 int test_sched(void);
+int test_execdet(void);
 int test_crc(void);
 int test_e2e(void);
 int test_phm(void);
