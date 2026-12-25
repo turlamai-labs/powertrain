@@ -376,39 +376,43 @@ static void conn_command_body(void)
     feed("{\"type\":\"welcome\",\"payload\":{\"heartbeat\":2000}}\n");
     (void)Conn_MainFunction(&conn);
 
-    /* Valid command: the signed text is the message without the signature member. */
+    /* Valid command: the signed text is the message without its last member,
+     * the signature; a "signature" inside the payload stays in the signed text. */
     TEST_ASSERT(Conn_ReceiveMessage(&conn,
-                                    "{\"id\":\"c1\",\"type\":\"check-update\",\"sequence\":5,"
-                                    "\"signature\":\"good\",\"payload\":{\"a\":1}}",
-                                    (uint32_t)strlen("{\"id\":\"c1\",\"type\":\"check-update\",\"sequence\":5,"
-                                                     "\"signature\":\"good\",\"payload\":{\"a\":1}}"))
+                                    "{\"id\":\"c1\",\"type\":\"download\",\"sequence\":5,"
+                                    "\"payload\":{\"signature\":\"inner\",\"a\":1},\"signature\":\"good\"}",
+                                    (uint32_t)strlen("{\"id\":\"c1\",\"type\":\"download\",\"sequence\":5,"
+                                                     "\"payload\":{\"signature\":\"inner\",\"a\":1},\"signature\":\"good\"}"))
                 == CORE_E_OK);
     TEST_ASSERT(commandCalls == 1U);
-    TEST_ASSERT(strcmp(lastCommandType, "\"check-update\"") == 0);
-    TEST_ASSERT(strcmp(lastCommandPayload, "{\"a\":1}") == 0);
-    TEST_ASSERT(strcmp(lastSignedText, "{\"id\":\"c1\",\"type\":\"check-update\",\"sequence\":5,"
-                                        "\"payload\":{\"a\":1}}") == 0);
+    TEST_ASSERT(strcmp(lastCommandType, "\"download\"") == 0);
+    TEST_ASSERT(strcmp(lastCommandPayload, "{\"signature\":\"inner\",\"a\":1}") == 0);
+    TEST_ASSERT(strcmp(lastSignedText, "{\"id\":\"c1\",\"type\":\"download\",\"sequence\":5,"
+                                        "\"payload\":{\"signature\":\"inner\",\"a\":1}}") == 0);
     TEST_ASSERT(conn.lastSequence == 5U);
 
-    /* Same or lower sequence, bad signature, missing fields: all rejected and not delivered. */
+    /* Same or lower sequence, bad signature, missing fields: all rejected and not delivered.
+     * A signature that is not the last member is rejected as well. */
     {
         static const char * const bad[] =
         {
-            "{\"type\":\"install\",\"sequence\":5,\"signature\":\"good\",\"payload\":{}}",
-            "{\"type\":\"install\",\"sequence\":4,\"signature\":\"good\",\"payload\":{}}",
-            "{\"type\":\"install\",\"sequence\":6,\"signature\":\"bad\",\"payload\":{}}",
-            "{\"type\":\"install\",\"sequence\":7,\"payload\":{}}"
+            "{\"type\":\"install\",\"sequence\":5,\"payload\":{},\"signature\":\"good\"}",
+            "{\"type\":\"install\",\"sequence\":4,\"payload\":{},\"signature\":\"good\"}",
+            "{\"type\":\"install\",\"sequence\":6,\"payload\":{},\"signature\":\"bad\"}",
+            "{\"type\":\"install\",\"sequence\":7,\"payload\":{}}",
+            "{\"type\":\"install\",\"sequence\":8,\"signature\":\"good\",\"payload\":{}}",
+            "{\"type\":\"install\",\"sequence\":9,\"payload\":{},\"signature\":\"good\",\"id\":\"x\"}"
         };
         uint32_t index;
 
-        for (index = 0U; index < 4U; index++)
+        for (index = 0U; index < 6U; index++)
         {
             TEST_ASSERT(Conn_ReceiveMessage(&conn, bad[index], (uint32_t)strlen(bad[index])) != CORE_E_OK);
         }
     }
     TEST_ASSERT(commandCalls == 1U);
     (void)Conn_GetStats(&conn, &stats);
-    TEST_ASSERT(stats.rejected == 5U); /* One before welcome, four above. */
+    TEST_ASSERT(stats.rejected == 7U); /* One before welcome, six above. */
 
     /* Unknown message types are reported as unsupported. */
     TEST_ASSERT(Conn_ReceiveMessage(&conn, "{\"type\":\"nonsense\"}", 20U) == CORE_E_STATE_VIOLATION);
