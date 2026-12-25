@@ -121,6 +121,14 @@
 - 契约（dispatch `docs/contract.md`，版本 1）：消息是换行分帧的 JSON，每条带 `id`（随机十六进制）、`timestamp`（UTC ISO 8601）和 `type`；hello 带车辆标识、契约版本与软件清单，welcome 带心跳周期（覆盖本地配置）。事件一次只挂一条待确认，按心跳周期重发，重发 retryMax 次后回调 TIMEOUT。
 - 指令必须严格递增 `sequence` 且签名有效，签名对象是去掉 `signature` 成员后的原文；验签回调由项目接后端公钥（`KeyM` 信任锚），通过后 `type` 与 `payload` 原文交给 command 回调，由 Ota、远程会话各自解析。重连后 `lastSequence` 不清零，重放旧指令一律拒绝。
 
+### Ota 软件更新
+
+- `Ota` 实现 dispatch 契约里的更新代理：`check-update` 回软件清单，`download` 按 chunk 拉取并逐组件校验 SHA-256，`install` 调端口安装并回报结果，`confirm` 关闭一次需要重启的安装。指令直接从 `Conn` 的 command 回调进入，模块本身不解析传输层。
+- 包签名由端口 `verifyPackage` 验证（信任锚来自 `KeyM`），签名不过回 aborted，一个字节都不拉。组件摘要用 `Crypto` 的 SHA-256 流式计算，到组件边界比对；字节数或摘要不一致回 hash-mismatch，不会进入安装。
+- 需要重启的安装把 assignment 交给端口 `persist` 持久化，重启后 `Ota_Init` 通过 `restore` 取回，等会话连上立即补发 `confirmed` 的最终报告，后端据此关闭任务；`confirm` 指令是后端主动关闭任务的另一条路。
+- 事件都走 `Conn`，而 `Conn` 一次只挂一条待确认事件，所以 Ota 内部只保留一条待发事件，主函数在 ack 到达后补发。安装、下载与安装之间的存储分区切换由端口 `install` 负责，栈内不做 A/B 分区管理。
+- 刷写 MCU 侧 ECU 由端口 `install` 调 `Ucm`/`Dm` 完成，Ota 只看整体结果。
+
 ## 定位
 
 Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、面向服务通信、存储、诊断、更新和信息安全。它对应 Adaptive AUTOSAR 的功能集群，但不依赖 AP 的工具链和 ARXML：模块按 AP 的分层和命名组织，接口保持可比对，项目通过配置工具 `machining` 生成配置代码和服务接口代码后直接编译。
@@ -200,6 +208,7 @@ docs/          规范、架构、需求、路线、agent 约定
 | Ucm | Update and Configuration Management | 软件包解析、A/B 分区切换、更新状态机、失败回滚；MCU 侧刷写交给 chassis FBL | 不连云端，软件包由 Ota 下载 |
 | Ota | — | OTA 客户端：向 `dispatch` 后端登记设备和软件版本、检查任务、分块下载（断点续传、TLS、设备证书）、上报进度和结果；下载完交给 Ucm | 不做任务编排（后端的事） |
 | Conn | Connectivity | 到后端的出站会话（设备证书 TLS 由端口提供、hello/welcome、重连、心跳、事件重发、指令验签与序号检查），Ota 和远程诊断共用 | 不做协议业务：指令内容交给回调解析 |
+| Ota | Update | 更新代理：软件清单、按组件校验的下载、安装结果回报、重启续报与 confirm，指令来自 Conn 的 command 回调 | 不做分区管理和传输：验签、拉取、写入、安装由端口提供，MCU 侧刷写交给 Ucm/Dm |
 | Sovd | Service-Oriented Vehicle Diagnostics（ISO 17978） | 车辆侧 SOVD 服务：REST/JSON over HTTPS 与 WebSocket，资源覆盖车辆、应用、故障（读 DTC、冻结帧）、数据（读写信号和服务）、配置、日志、更新（代理到 Ucm）和远程诊断入口 | 不替代 Dm：MCU 的 UDS 由 Sovd 经 Dm 转发 |
 | Iam | Identity and Access Management | 进程权限、对服务和资源的访问控制 | 不做用户管理 |
 | IdsM | Intrusion Detection | 本机入侵检测：异常请求、报文速率、服务滥用 | 不做云端 SOC |

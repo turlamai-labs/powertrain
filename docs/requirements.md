@@ -152,3 +152,9 @@
 | SRS_Conn_00003 | 接收：换行分帧（NDJSON），跨多次 receive 的分片拼成一行；welcome 进入 CONNECTED；ack 的 id 与待确认事件一致时清掉待确认并回调 OK，其他 id 忽略；未知类型 STATE_VIOLATION，超长行丢弃并计数 | `conn_receive` |
 | SRS_Conn_00004 | 事件：同一时间只允许一条待确认事件（否则 STATE_VIOLATION）；每条带 id/timestamp，未在 heartbeatMs 内收到 ack 就重发，重发 retryMax 次后丢弃并回调 TIMEOUT；连接前发送 STATE_VIOLATION，超出 CONN_TX_MAX 报 RESOURCE_UNAVAILABLE 且不占用待确认位 | `conn_event` |
 | SRS_Conn_00005 | 指令：只接受 CONNECTED 状态；指令必须带 type/payload/sequence/signature；签名对象是去掉 signature 成员后的消息原文（由端口 verifyCommand 验证），sequence 必须严格大于已接受的最大值；两者任一不满足即 STATE_VIOLATION 并计数，通过后把 type 与 payload 原文交给端口 command | `conn_command` |
+| SRS_Ota_00001 | 软件清单：check-update 指令回复 `software-report` 事件，payload 的 `software` 数组列出配置的每个 ECU（ecu/id/version）；会话忙时事件排队，由主函数在收到 ack 后补发，未连接时返回 STATE_VIOLATION | `ota_report` |
+| SRS_Ota_00002 | 下载：download 指令带 assignment/package/urls/signature；先用端口 verifyPackage 验包签名，失败即回 aborted；package 的 components 给出每个 ECU 的 size 与 sha256，按 chunkSize 逐块 fetch 并写入 storageWrite，同时用 Crypto 计算 SHA-256，组件边界比对摘要；全部匹配且字节数一致回 download-result ok，否则 hash-mismatch；每 progressEvery 字节回 download-progress；下载中再收到 download 一律回 aborted，不打断当前下载 | `ota_download` |
+| SRS_Ota_00003 | 安装：install 指令交给端口 install，结果 ok / failed-rolled-back / failed-pending-rollback 以 install-result 回报，附 detail、reboot 与 confirmed；ok 且需要重启时把 assignment 持久化并等待 confirm 指令，confirm 的 assignment 匹配后回 confirmed 最终报告并清除持久化状态 | `ota_install` |
+| SRS_Ota_00004 | 重启续报：Init 通过端口 restore 取回等待确认的 assignment，连接建立后立即发 confirmed 最终报告并清除持久化状态；restore 无内容则不报 | `ota_reboot` |
+| SRS_Ota_00005 | 指令归属：只处理 check-update/download/install/confirm，其他类型返回 NOT_SUPPORTED 交给其他处理者（如远程诊断会话）；NULL 参数返回 INVALID_ARG | `ota_init` |
+| SRS_Ota_00006 | 计数：commands/downloads/downloadFailures/installs/installFailures/reports/rejected，GetState 返回 IDLE/DOWNLOADING/PENDING_CONFIRM | `ota_report` |
