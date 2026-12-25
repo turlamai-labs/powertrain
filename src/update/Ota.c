@@ -28,6 +28,11 @@
 /* glibc maps these to _Generic inlines; C99 wants the plain functions. */
 #undef strstr
 #undef strchr
+#undef memchr
+
+/* glibc maps these to _Generic inlines; C99 wants the plain functions. */
+#undef strstr
+#undef strchr
 
 /** Magic value of an initialized instance. */
 #define OTA_MAGIC 0x4F54414CU /* "OTAL" */
