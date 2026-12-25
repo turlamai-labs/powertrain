@@ -158,3 +158,9 @@
 | SRS_Ota_00004 | 重启续报：Init 通过端口 restore 取回等待确认的 assignment，连接建立后立即发 confirmed 最终报告并清除持久化状态；restore 无内容则不报 | `ota_reboot` |
 | SRS_Ota_00005 | 指令归属：只处理 check-update/download/install/confirm，其他类型返回 NOT_SUPPORTED 交给其他处理者（如远程诊断会话）；NULL 参数返回 INVALID_ARG | `ota_init` |
 | SRS_Ota_00006 | 计数：commands/downloads/downloadFailures/installs/installFailures/reports/rejected，GetState 返回 IDLE/DOWNLOADING/PENDING_CONFIRM | `ota_report` |
+| SRS_Rdiag_00001 | 初始化：复制配置与端口，无打开的会话，队列为空，计数为零；任一必要指针为 NULL 返回 INVALID_ARG；其他指令类型返回 NOT_SUPPORTED 交给其他处理者（如 Ota） | `rdiag_init` |
+| SRS_Rdiag_00002 | 会话：`open-session` 记下会话、模式（`read-only`/`read-write`）与资源前缀并回 `session-opened`；已有会话时拒绝（STATE_VIOLATION，原会话不变）；配置 `allowReadWrite` 为 0 时读写会话立即回带 detail 的 `session-closed`；模式或资源无效返回 INVALID_ARG/OUT_OF_RANGE；通道未连接返回 STATE_VIOLATION 且会话不建立；`close-session` 与 `Rdiag_Close` 解绑并回 `session-closed`（可带 detail） | `rdiag_init`、`rdiag_write` |
+| SRS_Rdiag_00003 | 请求：`sovd-request` 的路径去掉查询串后必须落在资源前缀下（按段匹配），否则 403；只读会话的非 GET 请求 403；其余请求以会话的模式交给 `Sovd_Handle`，结束后恢复 `Sovd` 原来的模式；回答以 `sovd-response`（`session`、`request`、`status`、`body`，body 为转义后的 JSON 字符串）发出，无法处理的请求回 500；每条已回答的请求调用端口 `audit`（可为 NULL） | `rdiag_request`、`rdiag_write` |
+| SRS_Rdiag_00004 | 事件排队：`Conn` 挂着未确认事件时回答进入队列（`RDIAG_QUEUE_MAX`），`Rdiag_MainFunction` 在 ack 到达后按序补发；队列满时丢弃并计 `dropped`；放不进通道行的回答换成简短的 500 回答；通道断开时 `Rdiag_MainFunction` 保留队列并返回 OK | `rdiag_request`、`rdiag_write` |
+| SRS_Rdiag_00005 | 会话归属：不是当前会话的 `sovd-request`/`close-session` 不做任何事并返回 OK（车辆离线期间会话可能在后端已关闭）；请求缺字段或路径不是绝对路径返回相应错误并计 `rejected` | `rdiag_init`、`rdiag_request` |
+| SRS_Rdiag_00006 | 计数：commands/requests/forbidden/rejected/deferred/dropped，`Rdiag_GetStats` 复制计数；NULL 参数返回 INVALID_ARG；`Rdiag_DeInit` 后实例不可用 | `rdiag_init`、`rdiag_request` |
