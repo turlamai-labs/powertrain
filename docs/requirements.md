@@ -123,3 +123,8 @@
 | SRS_Phm_00003 | MainFunction 周期检查：Alive 检查点超过超时未到判 ALIVE_TIMEOUT，运行中的 Deadline 超过最大值判 DEADLINE_TIMEOUT；判定后实体进入 FAILED 并调用反应回调一次 | `phm_alive`、`phm_deadline` |
 | SRS_Phm_00004 | 项目重启进程后调用 Restart：实体回到 OK，所有监督重新开始，历史失败数保留；SetEnabled 关闭监督（不再判定、忽略检查点），重新开启等同于重启 | `phm_alive` |
 | SRS_Phm_00005 | 可读实体状态（OK/FAILED/DISABLED，未配置返回 DISABLED）、总失败数和单实体失败数（供 SOVD、IdsM 读取） | `phm_init`、`phm_alive` |
+| SRS_Dm_00001 | 初始化检查端口（seed/key 回调必填，CHASSIS 目标的条目需要 forward 回调）、DID 数量不超过 DM_DID_MAX、例程不超过 DM_ROUTINE_MAX、标识符不重复；初始化后为默认会话、上锁，请求数与负响应数为 0 | `dm_init` |
+| SRS_Dm_00002 | 会话控制 0x10：默认/扩展/编程三种会话，编程会话需先通过安全访问（否则 NRC 0x33），应答带 P2 与 P2* 时间；回到默认会话时重新上锁；扩展或编程会话在 S3 超时内无请求（`MainFunction` 判定）自动回默认会话并上锁；3E 00 应答、3E 80 不应答 | `dm_session` |
+| SRS_Dm_00003 | 安全访问 0x27：请求种子经端口回调生成；发送 key 时先校验时序（无种子 0x24、层级不符 0x24），key 错误 NRC 0x35，连续错 key 达到配置次数后锁定并回 NRC 0x36（之后所有 0x27 都回 0x36 直到重新初始化）；已解锁时请求种子回零种子 | `dm_security` |
+| SRS_Dm_00004 | 数据与例程：0x22 支持多个 DID（本地回调读取；CHASSIS 目标的 DID 经 forward 转发到 chassis 的 Dcm 并拼回结果），0x2E 按会话位与安全位检查，0x31 启动/停止/查询结果并回例程状态；未知 DID/例程 NRC 0x31，会话不允许 0x7F，需要安全访问 0x33；0x19 按状态掩码读 DTC、0x14 清除 DTC、0x11 复位均经端口回调，端口未提供回 0x11；未知服务回 0x11 | `dm_data` |
+| SRS_Dm_00005 | DoIP 接收：校验协议版本（不符 NOT_ALLOWED）、负载类型必须为 0x8001（否则 NOT_SUPPORTED）、负载长度与目标逻辑地址（不符 INVALID_ARG / NOT_ALLOWED）；应答包装为 0x8002，源地址为本机、目标地址为请求的源地址；抑制正响应时不产生应答包 | `dm_doip` |
