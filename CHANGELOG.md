@@ -6,6 +6,7 @@
 
 ### Added
 
+- `Rdiag`：远程诊断会话的车端（dispatch 契约第 4 节）——`open-session`/`close-session`/`sovd-request` 指令，`session-opened`/`session-closed`/`sovd-response` 事件；路径按资源前缀授权，只读会话只接受 GET，读写会话需配置 `allowReadWrite`；请求以会话模式经 `Sovd_Handle` 执行并恢复原模式；事件在通道忙时排队，由主函数补发（`SRS_Rdiag_00001`–`SRS_Rdiag_00006`）。测试注册表里重复的 `test_ota` 条目同时去掉。
 - `Json_FindLast`：取同名成员最后一次出现的原始 token（`SRS_Json_00003`）；`Json_Find` 遇到只是长得像键、后面没有冒号的文本时继续向后找，不再原地循环。
 
 - 仓库基础：专有许可、编码与注释规范、注释规范自动检查、CI（gcc 和 clang 两种编译器编译并运行单元测试）。

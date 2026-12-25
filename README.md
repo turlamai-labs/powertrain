@@ -14,7 +14,7 @@ This is proprietary software. All rights are reserved by Ren Ji (ren.ji). No lic
 | `src/core/` | Core: the error codes shared by every module |
 | `src/osal/` | `Osal` interface and its ports (`posix` now, `freertos` to come) |
 | `src/exec/` | `Exec`: machine state and function group states |
-| `src/com/`, `src/service/`, `src/security/`, `src/update/`, `src/cloud/` | Communication, services (incl. SOVD), cybersecurity, update (incl. the OTA client), backend connectivity (to come) |
+| `src/com/`, `src/service/`, `src/security/`, `src/update/`, `src/cloud/` | Communication, services (incl. SOVD and remote diagnostic sessions), cybersecurity, update (incl. the OTA client), backend connectivity (to come) |
 | `test/` | Host unit tests; `test/config` is sample output of `machining` |
 | `tools/` | `check-headers.rkt`, the comment standard checker |
 | `docs/` | Coding standard, architecture, requirements, roadmap, agent rules |

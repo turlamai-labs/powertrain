@@ -41,6 +41,7 @@ add_library(powertrain_core STATIC
     src/safety/E2E.c
     src/service/Dm.c
     src/service/Sovd.c
+    src/service/Rdiag.c
     src/cloud/Conn.c
     src/update/Ota.c
     src/exec/Exec.c
