@@ -147,3 +147,8 @@
 | SRS_Json_00001 | 写入器：固定缓冲上的游标，Begin/End、Key（按上一个字符决定是否补逗号）、Raw、Int、Uint、Double、Bool 顺序追加；每步检查剩余空间，溢出不越界并在 Finish 报 RESOURCE_UNAVAILABLE；缓冲为 NULL 时只统计长度 | `json_writer` |
 | SRS_Json_00002 | 字符串转义：引号、反斜杠加反斜杠，换行、制表、回车以及其余小于 0x20 的字符写成 `\n`、`\t`、`\r`、`\u00XX` | `json_string` |
 | SRS_Json_00003 | 读取：Json_Find 按键取一个原始 token（字符串连闭合引号、数字、字面量、按括号配平的对象/数组），键不存在 NOT_FOUND；Json_Value 转为类型化值，字符串解转义（含 `\uXXXX` 到 UTF-8，不支持代理对），数字必须整段是数字，未闭合字符串、未知字面量、NULL 入参均 INVALID_ARG | `json_reader` |
+| SRS_Conn_00001 | 会话状态机：DISCONNECTED → CONNECTING（传输连接）→ HELLO_SENT → CONNECTED，传输错误或 hello 超时进入 RECONNECT_WAIT，等待 reconnectMs 后重连；Init 可作用于任意内存（魔数区分），重复 Init 关闭旧会话；计数 sent/received/acked/retries/rejected/reconnects | `conn_state` |
+| SRS_Conn_00002 | hello：`{"id","timestamp","type":"hello","payload":{"vehicle-id","contract-version":1,"software":[...]}}`，id 为 16 字节随机数的十六进制，timestamp 为 UTC ISO 8601 毫秒；welcome 携带的 heartbeat 周期覆盖本地心跳配置 | `conn_hello` |
+| SRS_Conn_00003 | 接收：换行分帧（NDJSON），跨多次 receive 的分片拼成一行；welcome 进入 CONNECTED；ack 的 id 与待确认事件一致时清掉待确认并回调 OK，其他 id 忽略；未知类型 STATE_VIOLATION，超长行丢弃并计数 | `conn_receive` |
+| SRS_Conn_00004 | 事件：同一时间只允许一条待确认事件（否则 STATE_VIOLATION）；每条带 id/timestamp，未在 heartbeatMs 内收到 ack 就重发，重发 retryMax 次后丢弃并回调 TIMEOUT；连接前发送 STATE_VIOLATION，超出 CONN_TX_MAX 报 RESOURCE_UNAVAILABLE 且不占用待确认位 | `conn_event` |
+| SRS_Conn_00005 | 指令：只接受 CONNECTED 状态；指令必须带 type/payload/sequence/signature；签名对象是去掉 signature 成员后的消息原文（由端口 verifyCommand 验证），sequence 必须严格大于已接受的最大值；两者任一不满足即 STATE_VIOLATION 并计数，通过后把 type 与 payload 原文交给端口 command | `conn_command` |
