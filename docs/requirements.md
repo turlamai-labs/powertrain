@@ -136,3 +136,11 @@
 | SRS_Net_00006 | UDP 收发：`Net_SendTo`/`Net_ReceiveTo` 带对端地址与端口（主机序），接收报告发送方；在 TCP 套接字上调用 STATE_VIOLATION，超时 TIMEOUT | `net_udp` |
 | SRS_Net_00007 | 选项：非阻塞模式（记录在套接字上）、地址复用、收发超时（毫秒）、TCP 保活、UDP 广播；平台不支持的选项 NOT_SUPPORTED，未知选项 INVALID_ARG，系统拒绝 COMMUNICATION_ERROR 并计错误 | `net_poll` |
 | SRS_Net_00008 | 多路复用：`Net_Poll` 对一组套接字等待读/写事件，0 超时立即返回，无事件 TIMEOUT，输出每项的事件位（含错误）；`Net_SetCallback` 登记回调（无事件位 INVALID_ARG），`Net_MainFunction` 轮询所有已登记套接字并调用就绪者，无登记时只等待 | `net_poll` |
+| SRS_Sovd_00001 | 初始化检查应用数量（不超过 SOVD_APP_MAX、每个应用的数据项不超过 SOVD_DATA_MAX、名称不重复），初始化后为只读模式、计数为零；端口可以为 NULL（需要端口的资源回 501）；模式可切换为读写，请求数、错误数（4xx/5xx）和只读拒绝数可读 | `sovd_init` |
+| SRS_Sovd_00002 | HTTP 解析：从请求行识别 GET/PUT/POST/DELETE，路径去掉查询串并零结尾，正文偏移指向空行之后；未知方法 INVALID_ARG、尚未收齐请求行 COMMUNICATION_ERROR、路径过长 OUT_OF_RANGE；`Sovd_BuildHttpResponse` 生成带状态短语、Content-Type: application/json、Content-Length 的完整响应，缓冲不够 RESOURCE_UNAVAILABLE | `sovd_http` |
+| SRS_Sovd_00003 | 读资源：`/vehicle`（车辆标识、型号、模式、应用数）、`/vehicle/apps`（应用名数组）、`/vehicle/apps/{app}`（名称、版本、运行状态）、`/vehicle/apps/{app}/data`（数据项名数组）；JSON 字符串转义引号、反斜杠和控制字符，数字按类型输出 | `sovd_read` |
+| SRS_Sovd_00004 | 故障：`GET /vehicle/faults` 与 `GET /vehicle/apps/{app}/faults` 把端口的记录（3 字节 DTC + 1 字节状态）编码为 `{"faults":[{"dtc":"0x123456","status":"0x2F"}]}`；`DELETE` 清除（只读模式 403），其他方法 405 | `sovd_read`、`sovd_write` |
+| SRS_Sovd_00005 | 数据项：`GET .../data/{name}` 返回名称、类型和值；`PUT` 的正文按 `{"value":...}` 解析（字符串、整数、无符号数、布尔、浮点按字面推断类型），缺键或无法解析 400；未知数据项 404；配置、日志、更新状态以端口给出的 JSON 原文透传 | `sovd_read`、`sovd_write` |
+| SRS_Sovd_00006 | 诊断入口：`POST /vehicle/apps/{app}/diagnostics` 的 `{"request":"22F187"}` 十六进制解码为 UDS 请求交给端口（经 Dm），应答以 `{"response":"62F18701"}` 返回，UDS 负响应也是 200；十六进制非法或为空 400，GET/PUT/DELETE 405 | `sovd_write` |
+| SRS_Sovd_00007 | 访问模式：只读模式下所有写操作（PUT、DELETE、POST diagnostics）返回 403 并计数，GET 不受影响；写操作中端口返回 NOT_FOUND/NOT_SUPPORTED/INVALID_ARG/STATE_VIOLATION 分别映射为 404/501/400/409，其他错误 500；未知资源 404；4xx/5xx 且无正文时生成 `{"error":"..."}` | `sovd_write`、`sovd_read` |
+| SRS_Sovd_00008 | WebSocket 帧：服务端编码不带掩码（短帧 2 字节头、126 为 4 字节头、更长为 10 字节头）；解析客户端帧必须带掩码（否则 COMMUNICATION_ERROR），在原缓冲内解掩码并返回 opcode、载荷偏移与长度，截断帧 INVALID_ARG | `sovd_ws` |
