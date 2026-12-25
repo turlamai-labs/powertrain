@@ -1,2 +1,0 @@
-/usr/bin/ar qc libpowertrain_persistence_file.a CMakeFiles/powertrain_persistence_file.dir/ports/persistence/Persistency_File.c.o
-/usr/bin/ranlib libpowertrain_persistence_file.a
