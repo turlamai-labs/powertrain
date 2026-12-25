@@ -85,6 +85,14 @@
 - 首次违规把实体置为 FAILED 并调用一次反应回调（实体号、原因、检查点）；之后该实体的检查点被忽略，直到项目重启进程后调用 `Phm_Restart`（监督重新开始，历史失败数保留）。反应由项目映射到 Exec：重启进程或切换功能组状态。
 - 状态与计数可读，供 SOVD 的故障数据和 IdsM 的轮询传感器使用；Sched 的迟到/超限计数也可以接进来作为实体信号。
 
+### Dm 诊断（SoC 侧 UDS over DoIP）
+
+- `Dm` 是 SoC 自己的 UDS 服务器：`Dm_HandleRequest` 同步处理一条请求并给出应答（负应答 0x7F 也是正常返回），`Dm_DoipReceive` 解析 8 字节 DoIP 头（协议版本、负载类型 0x8001、目标逻辑地址）并把应答包装为 0x8002，`Dm_MainFunction` 负责 S3 超时。
+- 服务：会话 0x10（默认/扩展/编程，编程需先解锁，回默认会话重新上锁）、安全访问 0x27（seed/key 由端口回调提供，错 key 计次，超过配置次数锁定 0x36）、读 DID 0x22（多 DID）、写 DID 0x2E、例程控制 0x31（启动/停止/结果，回例程状态）、读 DTC 0x19、清 DTC 0x14、ECU 复位 0x11（后三者经端口回调）、TesterPresent 0x3E（抑制位生效）。
+- 每个 DID 和例程带目标：`DM_TARGET_LOCAL` 由项目回调处理；`DM_TARGET_CHASSIS` 经端口的 `forward` 同步转发到 chassis 的 Dcm，应答去掉 MCU 的服务号后拼回本机应答。这样 MCU 侧的 DID（含刷写相关）在 SoC 侧是透明的，而 SoC 自己的数据不用在 MCU 上镜像。
+- 会话位、安全位按 DID/例程配置：会话不允许 NRC 0x7F，需要安全访问 NRC 0x33，未知标识 NRC 0x31，端口未提供的服务 NRC 0x11。NRC 宏 `DM_NRC_*` 与 ISO 14229 一致，便于和 chassis 的 Dcm 以及 SOVD 的故障数据用同一套语义。
+
+
 
 ## 定位
 
