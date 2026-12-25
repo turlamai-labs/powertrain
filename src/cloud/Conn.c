@@ -109,7 +109,7 @@ static void Conn_timestamp(uint64_t milliseconds, char * text)
     const int64_t month = mp + ((mp < 10LL) ? 3LL : -9LL); /* March = 0 based */
     const int64_t year = y + ((month <= 2LL) ? 1LL : 0LL);
 
-    (void)snprintf(text, 25U, "%04lld-%02lld-%02lldT%02u:%02u:%02u.%03uZ", year, month, day,
+    (void)snprintf(text, 25U, "%04u-%02u-%02uT%02u:%02u:%02u.%03uZ", (unsigned)year, (unsigned)month, (unsigned)day,
                    rest / 3600U, (rest % 3600U) / 60U, rest % 60U, millis);
 }
 
