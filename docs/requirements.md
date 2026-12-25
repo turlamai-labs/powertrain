@@ -107,3 +107,8 @@
 | SRS_TimeSync_00002 | 每个同步样本（gPTP、协处理器或后端时间）经 Update 刷新偏移（同步时间减单调时间）并进入 SYNC；与上次偏移之差超过阈值计一次跳变；时间源报告的频差经 SetRate 以 ppb 修正，超出 TIMESYNC_RATE_MAX_PPB 返回 CORE_E_OUT_OF_RANGE，改速率时把已累计的漂移折入偏移，时间保持连续 | `timesync_sync`、`timesync_rate` |
 | SRS_TimeSync_00003 | 同步时间 = 单调时间 + 偏移 + 自上次样本起按速率累计的漂移；GetTime 读同步时间，ToMonotonic 把同步时间上的截止时刻换算到单调时钟供 Osal_SleepUntilNs 使用，来回换算误差小于主机调度抖动 | `timesync_sync`、`timesync_rate` |
 | SRS_TimeSync_00004 | MainFunction 周期检查：SYNC 状态下超过超时没有样本则进入 HOLDOVER 并计一次丢失（模型自由运行，时间仍可读），下一个样本回到 SYNC；状态和计数（样本数、丢失数、跳变数、当前偏移与速率）可读 | `timesync_holdover` |
+| SRS_Sched_00001 | 执行器静态分配；初始化校验调度表（偏移严格递增且小于超周期）和任务（回调非空、条目引用的任务号有效、数量不超 SCHED_ENTRY_MAX/SCHED_TASK_MAX），违规按参数返回错误；初始化后处于 STOPPED | `sched_init` |
+| SRS_Sched_00002 | Start 以单调时钟上的绝对时刻作为超周期起点；Stop 在本次激活结束后停止，停止状态下 RunOnce 返回 CORE_E_NOT_ALLOWED，Run 立即返回 | `sched_run`、`sched_init` |
+| SRS_Sched_00003 | RunOnce 等到条目的绝对时刻（Osal_SleepUntilNs，已过立即执行、不累积漂移），运行任务到结束；迟到量（相对表偏移）超过阈值和运行时间超过 WCET（0 为不检查）只计数并报告给监控回调，不跳过、不修复；每个任务的激活数、最大迟到、最大运行时间和超时数可读 | `sched_run`、`sched_late` |
+| SRS_Sched_00004 | 全局时间被纠正后，ReAnchor 给出的新起点在下一个超周期边界生效（已在首条目之前则立即生效）；当前超周期按原表走完 | `sched_reanchor` |
+| SRS_Sched_00005 | 执行器计数可读：已开始的超周期数、迟到总数、超时总数、最大迟到量；状态可读 | `sched_run`、`sched_late`、`sched_reanchor` |

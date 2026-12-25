@@ -33,6 +33,7 @@ int test_persistency_file(void);
 #endif
 int test_idsm(void);
 int test_timesync(void);
+int test_sched(void);
 
 #ifdef POWERTRAIN_HAVE_OPENSSL
 int test_crypto_vectors(void);
