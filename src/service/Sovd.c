@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "Json.h"
 #include "Sovd.h"
 
 /* glibc maps these to _Generic inlines; C99 wants the plain functions. */
@@ -35,263 +36,37 @@
 /** Hex digits of one byte. */
 #define SOVD_HEX_LENGTH 2U
 
-/** Cursor over a fixed buffer that writes JSON text. */
-typedef struct
-{
-    char * buffer; /* Output buffer. */
-    uint32_t capacity; /* Bytes available including the terminator. */
-    uint32_t length; /* Bytes written so far. */
-    uint8_t ok; /* Nonzero while everything fit. */
-} Sovd_Json;
-
-/**
- * @brief Appends raw text when it fits.
- * @param json Writer. Must not be NULL.
- * @param text Text. Must not be NULL.
- */
-static void Sovd_jsonRaw(Sovd_Json * json, const char * text)
-{
-    const uint32_t size = (uint32_t)strlen(text);
-
-    if ((json->length + size) < json->capacity)
-    {
-        (void)memcpy(&json->buffer[json->length], text, size);
-        json->length += size;
-    }
-    else
-    {
-        json->ok = 0U;
-    }
-}
-
-/**
- * @brief Appends a string with quotes and escaping.
- * @param json Writer. Must not be NULL.
- * @param text String. Must not be NULL.
- */
-static void Sovd_jsonString(Sovd_Json * json, const char * text)
-{
-    uint32_t index;
-
-    Sovd_jsonRaw(json, "\"");
-
-    for (index = 0U; text[index] != '\0'; index++)
-    {
-        char piece[8];
-        const char value = text[index];
-
-        if ((value == '"') || (value == '\\'))
-        {
-            piece[0] = '\\';
-            piece[1] = value;
-            piece[2] = '\0';
-            Sovd_jsonRaw(json, piece);
-        }
-        else if ((uint8_t)value < 0x20U)
-        {
-            (void)snprintf(piece, sizeof(piece), "\\u%04x", (unsigned int)(uint8_t)value);
-            Sovd_jsonRaw(json, piece);
-        }
-        else
-        {
-            piece[0] = value;
-            piece[1] = '\0';
-            Sovd_jsonRaw(json, piece);
-        }
-    }
-
-    Sovd_jsonRaw(json, "\"");
-}
-
-/**
- * @brief Appends a key in an object.
- * @param json Writer. Must not be NULL.
- * @param key Key. Must not be NULL.
- */
-static void Sovd_jsonKey(Sovd_Json * json, const char * key)
-{
-    /* A member after the opening brace needs a comma in front. */
-    if ((json->length > 0U) && (json->buffer[json->length - 1U] != '{'))
-    {
-        Sovd_jsonRaw(json, ",");
-    }
-
-    Sovd_jsonString(json, key);
-    Sovd_jsonRaw(json, ":");
-}
-
-/**
- * @brief Appends a signed integer.
- * @param json Writer. Must not be NULL.
- * @param value Value.
- */
-static void Sovd_jsonInt(Sovd_Json * json, int32_t value)
-{
-    char piece[16];
-    (void)snprintf(piece, sizeof(piece), "%ld", (long)value);
-    Sovd_jsonRaw(json, piece);
-}
-
-/**
- * @brief Appends an unsigned integer.
- * @param json Writer. Must not be NULL.
- * @param value Value.
- */
-static void Sovd_jsonUint(Sovd_Json * json, uint32_t value)
-{
-    char piece[16];
-    (void)snprintf(piece, sizeof(piece), "%lu", (unsigned long)value);
-    Sovd_jsonRaw(json, piece);
-}
-
-/**
- * @brief Appends a double in the shortest exact form.
- * @param json Writer. Must not be NULL.
- * @param value Value.
- */
-static void Sovd_jsonDouble(Sovd_Json * json, double value)
-{
-    char piece[40];
-    (void)snprintf(piece, sizeof(piece), "%.17g", value);
-    Sovd_jsonRaw(json, piece);
-}
 
 /**
  * @brief Appends a data value by its type.
  * @param json Writer. Must not be NULL.
  * @param data Value. Must not be NULL.
  */
-static void Sovd_jsonData(Sovd_Json * json, const Sovd_DataValue * data)
+static void Sovd_jsonData(Json_Writer * json, const Sovd_DataValue * data)
 {
     switch (data->type)
     {
         case SOVD_DATA_STRING:
-            Sovd_jsonString(json, data->value.text);
+            Json_String(json, data->value.text);
             break;
 
         case SOVD_DATA_INT32:
-            Sovd_jsonInt(json, data->value.signedInt);
+            Json_Int(json, data->value.signedInt);
             break;
 
         case SOVD_DATA_UINT32:
-            Sovd_jsonUint(json, data->value.unsignedInt);
+            Json_Uint(json, data->value.unsignedInt);
             break;
 
         case SOVD_DATA_BOOL:
-            Sovd_jsonRaw(json, (data->value.boolean != 0U) ? "true" : "false");
+            Json_Bool(json, data->value.boolean);
             break;
 
         case SOVD_DATA_DOUBLE:
         default:
-            Sovd_jsonDouble(json, data->value.real);
+            Json_Double(json, data->value.real);
             break;
     }
-}
-
-/**
- * @brief Terminates the buffer and reports whether everything fit.
- * @param json Writer. Must not be NULL.
- * @return CORE_E_OK or CORE_E_RESOURCE_UNAVAILABLE.
- */
-static Core_ErrorType Sovd_jsonFinish(Sovd_Json * json)
-{
-    Core_ErrorType result = CORE_E_OK;
-
-    if ((json->ok == 0U) || (json->length >= json->capacity))
-    {
-        result = CORE_E_RESOURCE_UNAVAILABLE;
-    }
-    else
-    {
-        json->buffer[json->length] = '\0';
-    }
-
-    return result;
-}
-
-/**
- * @brief Skips spaces.
- * @param text Text. Must not be NULL.
- * @return The first non-space character.
- */
-static const char * Sovd_skipSpaces(const char * text)
-{
-    const char * position = text;
-
-    while ((*position == ' ') || (*position == '\t'))
-    {
-        position++;
-    }
-
-    return position;
-}
-
-/**
- * @brief Finds the value of a key in a flat JSON object.
- * @param body Body text, zero terminated. Must not be NULL.
- * @param key Key. Must not be NULL.
- * @param[out] start Receives the first character of the value. Must not be NULL.
- * @param[out] length Bytes of the value token. Must not be NULL.
- * @return CORE_E_OK or CORE_E_NOT_FOUND.
- */
-static Core_ErrorType Sovd_jsonFind(const char * body, const char * key, const char ** start, uint32_t * length)
-{
-    Core_ErrorType result = CORE_E_NOT_FOUND;
-    char pattern[SOVD_NAME_MAX + 3U];
-    const char * position = body;
-
-    (void)snprintf(pattern, sizeof(pattern), "\"%s\"", key);
-    *start = body;
-    *length = 0U;
-
-    while (result != CORE_E_OK)
-    {
-        const char * hit = strstr(position, pattern);
-
-        if (hit == NULL)
-        {
-            break;
-        }
-
-        position = Sovd_skipSpaces(hit + strlen(pattern));
-
-        if (*position == ':')
-        {
-            position = Sovd_skipSpaces(position + 1);
-            *start = position;
-
-            if (*position == '"')
-            {
-                const char * end = position + 1;
-
-                while ((*end != '\0') && ((*end != '"') || (end[-1] == '\\')))
-                {
-                    end++;
-                }
-
-                *length = (uint32_t)(end - position);
-                position = end;
-            }
-            else
-            {
-                while ((*position != ',') && (*position != '}') && (*position != '\0'))
-                {
-                    position++;
-                }
-
-                *length = (uint32_t)(position - *start);
-            }
-
-            while ((*length > 0U) && ((*start)[*length - 1U] == ' '))
-            {
-                (*length)--;
-            }
-
-            result = CORE_E_OK;
-        }
-    }
-
-    return result;
 }
 
 /**
@@ -303,66 +78,46 @@ static Core_ErrorType Sovd_jsonFind(const char * body, const char * key, const c
  */
 static Core_ErrorType Sovd_jsonValue(const char * token, uint32_t length, Sovd_DataValue * value)
 {
-    Core_ErrorType result = CORE_E_OK;
-    char piece[SOVD_TEXT_MAX + 1U];
+    Json_Token parsed;
+    const Core_ErrorType result = Json_Value(token, length, &parsed);
 
     (void)memset(value, 0, sizeof(*value));
 
-    if (length > SOVD_TEXT_MAX)
+    if (result == CORE_E_OK)
     {
-        result = CORE_E_INVALID_ARG;
-    }
-    else
-    {
-        (void)memcpy(piece, token, length);
-        piece[length] = '\0';
+        switch (parsed.type)
+        {
+            case JSON_STRING:
+                value->type = SOVD_DATA_STRING;
+                (void)memcpy(value->value.text, parsed.value.text, SOVD_TEXT_MAX);
+                value->value.text[SOVD_TEXT_MAX - 1U] = '\0';
+                break;
 
-        if (piece[0] == '"')
-        {
-            uint32_t index;
-            uint32_t size = (length >= 2U) ? (length - 2U) : 0U;
+            case JSON_INT32:
+                value->type = SOVD_DATA_INT32;
+                value->value.signedInt = parsed.value.signedInt;
+                break;
 
-            if ((size > 0U) && (piece[size + 1U] != '"'))
-            {
-                size = length;
-            }
+            case JSON_UINT32:
+                value->type = SOVD_DATA_UINT32;
+                value->value.unsignedInt = parsed.value.unsignedInt;
+                break;
 
-            for (index = 0U; index < size; index++)
-            {
-                value->value.text[index] = piece[index + 1U];
-            }
+            case JSON_BOOL:
+                value->type = SOVD_DATA_BOOL;
+                value->value.boolean = parsed.value.boolean;
+                break;
 
-            value->value.text[size] = '\0';
-            value->type = SOVD_DATA_STRING;
-        }
-        else if (strcmp(piece, "true") == 0)
-        {
-            value->type = SOVD_DATA_BOOL;
-            value->value.boolean = 1U;
-        }
-        else if (strcmp(piece, "false") == 0)
-        {
-            value->type = SOVD_DATA_BOOL;
-            value->value.boolean = 0U;
-        }
-        else if (strchr(piece, '.') != NULL)
-        {
-            value->type = SOVD_DATA_DOUBLE;
-            value->value.real = strtod(piece, NULL);
-        }
-        else if (piece[0] == '-')
-        {
-            value->type = SOVD_DATA_INT32;
-            value->value.signedInt = (int32_t)strtol(piece, NULL, 10);
-        }
-        else if ((piece[0] >= '0') && (piece[0] <= '9'))
-        {
-            value->type = SOVD_DATA_UINT32;
-            value->value.unsignedInt = (uint32_t)strtoul(piece, NULL, 10);
-        }
-        else
-        {
-            result = CORE_E_INVALID_ARG;
+            case JSON_DOUBLE:
+                value->type = SOVD_DATA_DOUBLE;
+                value->value.real = parsed.value.real;
+                break;
+
+            case JSON_NULL:
+            case JSON_RAW:
+            case JSON_INVALID:
+            default:
+                return CORE_E_INVALID_ARG;
         }
     }
 
@@ -370,10 +125,10 @@ static Core_ErrorType Sovd_jsonValue(const char * token, uint32_t length, Sovd_D
 }
 
 /**
- * @brief Splits a path into its segments.
- * @param path Path, zero terminated. Must not be NULL.
- * @param segments[SOVD_SEGMENT_MAX] Receives pointers to the segments inside path. Must not be NULL.
- * @param[out] count Number of segments. Must not be NULL.
+ * @brief Splits a path into its segments in place.
+ * @param path Path to split; modified in place. Must not be NULL.
+ * @param segments[SOVD_SEGMENT_MAX] Receives pointers into path.
+ * @param count Receives the number of segments. Must not be NULL.
  */
 static void Sovd_split(char * path, const char * segments[SOVD_SEGMENT_MAX], uint32_t * count)
 {
@@ -465,22 +220,19 @@ static uint32_t Sovd_statusOf(Core_ErrorType error)
 static Core_ErrorType Sovd_error(const char * message, char * response, uint32_t capacity,
                                  uint32_t * length)
 {
-    Sovd_Json json;
+    Json_Writer json;
 
-    json.buffer = response;
-    json.capacity = capacity;
-    json.length = 0U;
-    json.ok = (response != NULL) ? 1U : 0U;
+    Json_Init(&json, response, capacity);
     *length = 0U;
 
     if (response != NULL)
     {
-        Sovd_jsonRaw(&json, "{\"error\":");
-        Sovd_jsonString(&json, message);
-        Sovd_jsonRaw(&json, "}");
+        Json_Raw(&json, "{\"error\":");
+        Json_String(&json, message);
+        Json_Raw(&json, "}");
     }
 
-    if (Sovd_jsonFinish(&json) == CORE_E_OK)
+    if (Json_Finish(&json) == CORE_E_OK)
     {
         *length = json.length;
     }
@@ -550,32 +302,29 @@ static Core_ErrorType Sovd_faults(Sovd_Type * sovd, const char * app, char * res
         }
         else
         {
-            Sovd_Json json;
+            Json_Writer json;
             uint32_t index;
             char piece[16];
 
-            json.buffer = response;
-            json.capacity = capacity;
-            json.length = 0U;
-            json.ok = (response != NULL) ? 1U : 0U;
-            Sovd_jsonRaw(&json, "{\"faults\":[");
+            Json_Init(&json, response, capacity);
+            Json_Raw(&json, "{\"faults\":[");
 
             for (index = 0U; (index + SOVD_FAULT_RECORD) <= count; index += SOVD_FAULT_RECORD)
             {
-                Sovd_jsonRaw(&json, (index == 0U) ? "{" : ",{");
+                Json_Raw(&json, (index == 0U) ? "{" : ",{");
                 (void)snprintf(piece, sizeof(piece), "0x%02X%02X%02X", records[index], records[index + 1U],
                                records[index + 2U]);
-                Sovd_jsonKey(&json, "dtc");
-                Sovd_jsonString(&json, piece);
+                Json_Key(&json, "dtc");
+                Json_String(&json, piece);
                 (void)snprintf(piece, sizeof(piece), "0x%02X", records[index + 3U]);
-                Sovd_jsonKey(&json, "status");
-                Sovd_jsonString(&json, piece);
-                Sovd_jsonRaw(&json, "}");
+                Json_Key(&json, "status");
+                Json_String(&json, piece);
+                Json_Raw(&json, "}");
             }
 
-            Sovd_jsonRaw(&json, "]}");
+            Json_Raw(&json, "]}");
 
-            if (Sovd_jsonFinish(&json) != CORE_E_OK)
+            if (Json_Finish(&json) != CORE_E_OK)
             {
                 result = CORE_E_RESOURCE_UNAVAILABLE;
             }
@@ -609,14 +358,11 @@ static Core_ErrorType Sovd_data(Sovd_Type * sovd, Sovd_MethodType method, const 
                                 char * response, uint32_t capacity, uint32_t * status, uint32_t * length)
 {
     Core_ErrorType result = CORE_E_OK;
-    Sovd_Json json;
+    Json_Writer json;
 
     *status = SOVD_STATUS_INTERNAL_ERROR;
     *length = 0U;
-    json.buffer = response;
-    json.capacity = capacity;
-    json.length = 0U;
-    json.ok = (response != NULL) ? 1U : 0U;
+    Json_Init(&json, response, capacity);
 
     if (count == 4U)
     {
@@ -629,17 +375,17 @@ static Core_ErrorType Sovd_data(Sovd_Type * sovd, Sovd_MethodType method, const 
         }
         else
         {
-            Sovd_jsonRaw(&json, "{\"data\":[");
+            Json_Raw(&json, "{\"data\":[");
 
             for (index = 0U; index < app->dataCount; index++)
             {
-                Sovd_jsonRaw(&json, (index == 0U) ? "" : ",");
-                Sovd_jsonString(&json, app->dataNames[index]);
+                Json_Raw(&json, (index == 0U) ? "" : ",");
+                Json_String(&json, app->dataNames[index]);
             }
 
-            Sovd_jsonRaw(&json, "]}");
+            Json_Raw(&json, "]}");
 
-            if (Sovd_jsonFinish(&json) != CORE_E_OK)
+            if (Json_Finish(&json) != CORE_E_OK)
             {
                 result = CORE_E_RESOURCE_UNAVAILABLE;
             }
@@ -688,16 +434,16 @@ static Core_ErrorType Sovd_data(Sovd_Type * sovd, Sovd_MethodType method, const 
                 else
                 {
                     static const char * types[] = { "string", "int32", "uint32", "bool", "double" };
-                    Sovd_jsonRaw(&json, "{");
-                    Sovd_jsonKey(&json, "name");
-                    Sovd_jsonString(&json, name);
-                    Sovd_jsonKey(&json, "type");
-                    Sovd_jsonString(&json, types[value.type]);
-                    Sovd_jsonKey(&json, "value");
+                    Json_Raw(&json, "{");
+                    Json_Key(&json, "name");
+                    Json_String(&json, name);
+                    Json_Key(&json, "type");
+                    Json_String(&json, types[value.type]);
+                    Json_Key(&json, "value");
                     Sovd_jsonData(&json, &value);
-                    Sovd_jsonRaw(&json, "}");
+                    Json_Raw(&json, "}");
 
-                    if (Sovd_jsonFinish(&json) != CORE_E_OK)
+                    if (Json_Finish(&json) != CORE_E_OK)
                     {
                         result = CORE_E_RESOURCE_UNAVAILABLE;
                     }
@@ -719,7 +465,7 @@ static Core_ErrorType Sovd_data(Sovd_Type * sovd, Sovd_MethodType method, const 
             {
                 *status = SOVD_STATUS_FORBIDDEN;
             }
-            else if ((body == NULL) || (Sovd_jsonFind(body, "value", &token, &tokenLength) != CORE_E_OK)
+            else if ((body == NULL) || (Json_Find(body, "value", &token, &tokenLength) != CORE_E_OK)
                      || (Sovd_jsonValue(token, tokenLength, &value) != CORE_E_OK))
             {
                 *status = SOVD_STATUS_BAD_REQUEST;
@@ -766,7 +512,7 @@ static Core_ErrorType Sovd_app(Sovd_Type * sovd, Sovd_MethodType method, const S
 
     if (count == 3U)
     {
-        Sovd_Json json;
+        Json_Writer json;
 
         if (method != SOVD_METHOD_GET)
         {
@@ -774,19 +520,16 @@ static Core_ErrorType Sovd_app(Sovd_Type * sovd, Sovd_MethodType method, const S
             return CORE_E_OK;
         }
 
-        json.buffer = response;
-        json.capacity = capacity;
-        json.length = 0U;
-        json.ok = (response != NULL) ? 1U : 0U;
-        Sovd_jsonRaw(&json, "{");
-        Sovd_jsonKey(&json, "name");
-        Sovd_jsonString(&json, app->name);
-        Sovd_jsonKey(&json, "version");
-        Sovd_jsonString(&json, app->version);
-        Sovd_jsonKey(&json, "status");
-        Sovd_jsonRaw(&json, "\"running\"}");
+        Json_Init(&json, response, capacity);
+        Json_Raw(&json, "{");
+        Json_Key(&json, "name");
+        Json_String(&json, app->name);
+        Json_Key(&json, "version");
+        Json_String(&json, app->version);
+        Json_Key(&json, "status");
+        Json_Raw(&json, "\"running\"}");
 
-        if (Sovd_jsonFinish(&json) != CORE_E_OK)
+        if (Json_Finish(&json) != CORE_E_OK)
         {
             result = CORE_E_RESOURCE_UNAVAILABLE;
         }
@@ -937,7 +680,7 @@ static Core_ErrorType Sovd_app(Sovd_Type * sovd, Sovd_MethodType method, const S
                 uint32_t answerLength = 0U;
                 uint8_t valid = 1U;
 
-                if ((body == NULL) || (Sovd_jsonFind(body, "request", &token, &tokenLength) != CORE_E_OK)
+                if ((body == NULL) || (Json_Find(body, "request", &token, &tokenLength) != CORE_E_OK)
                     || (tokenLength < 2U) || (tokenLength > SOVD_TEXT_MAX))
                 {
                     valid = 0U;
@@ -978,7 +721,7 @@ static Core_ErrorType Sovd_app(Sovd_Type * sovd, Sovd_MethodType method, const S
                     }
                     else
                     {
-                        Sovd_Json json;
+                        Json_Writer json;
                         char hex[SOVD_TEXT_MAX];
                         uint32_t index;
 
@@ -989,15 +732,12 @@ static Core_ErrorType Sovd_app(Sovd_Type * sovd, Sovd_MethodType method, const S
                         }
 
                         hex[index * SOVD_HEX_LENGTH] = '\0';
-                        json.buffer = response;
-                        json.capacity = capacity;
-                        json.length = 0U;
-                        json.ok = (response != NULL) ? 1U : 0U;
-                        Sovd_jsonRaw(&json, "{\"response\":");
-                        Sovd_jsonString(&json, hex);
-                        Sovd_jsonRaw(&json, "}");
+                        Json_Init(&json, response, capacity);
+                        Json_Raw(&json, "{\"response\":");
+                        Json_String(&json, hex);
+                        Json_Raw(&json, "}");
 
-                        if (Sovd_jsonFinish(&json) != CORE_E_OK)
+                        if (Json_Finish(&json) != CORE_E_OK)
                         {
                             result = CORE_E_RESOURCE_UNAVAILABLE;
                         }
@@ -1191,7 +931,7 @@ Core_ErrorType Sovd_Handle(Sovd_Type * sovd, Sovd_MethodType method, const char 
         }
         else
         {
-            Sovd_Json json;
+            Json_Writer json;
 
             if ((body != NULL) && (bodyLength < sizeof(text)))
             {
@@ -1201,10 +941,7 @@ Core_ErrorType Sovd_Handle(Sovd_Type * sovd, Sovd_MethodType method, const char 
 
             (void)memcpy(route, path, size + 1U);
             Sovd_split(route, segments, &count);
-            json.buffer = response;
-            json.capacity = capacity;
-            json.length = 0U;
-            json.ok = (response != NULL) ? 1U : 0U;
+            Json_Init(&json, response, capacity);
 
             if ((count == 0U) || (strcmp(segments[0], "vehicle") != 0))
             {
@@ -1212,18 +949,18 @@ Core_ErrorType Sovd_Handle(Sovd_Type * sovd, Sovd_MethodType method, const char 
             }
             else if (count == 1U)
             {
-                Sovd_jsonRaw(&json, "{");
-                Sovd_jsonKey(&json, "id");
-                Sovd_jsonString(&json, sovd->config.vehicleId);
-                Sovd_jsonKey(&json, "model");
-                Sovd_jsonString(&json, sovd->config.model);
-                Sovd_jsonKey(&json, "mode");
-                Sovd_jsonRaw(&json, (sovd->mode == SOVD_MODE_READ_ONLY) ? "\"read-only\"" : "\"read-write\"");
-                Sovd_jsonKey(&json, "apps");
-                Sovd_jsonUint(&json, sovd->config.appCount);
-                Sovd_jsonRaw(&json, "}");
+                Json_Raw(&json, "{");
+                Json_Key(&json, "id");
+                Json_String(&json, sovd->config.vehicleId);
+                Json_Key(&json, "model");
+                Json_String(&json, sovd->config.model);
+                Json_Key(&json, "mode");
+                Json_Raw(&json, (sovd->mode == SOVD_MODE_READ_ONLY) ? "\"read-only\"" : "\"read-write\"");
+                Json_Key(&json, "apps");
+                Json_Uint(&json, sovd->config.appCount);
+                Json_Raw(&json, "}");
 
-                if (Sovd_jsonFinish(&json) != CORE_E_OK)
+                if (Json_Finish(&json) != CORE_E_OK)
                 {
                     result = CORE_E_RESOURCE_UNAVAILABLE;
                 }
@@ -1277,17 +1014,17 @@ Core_ErrorType Sovd_Handle(Sovd_Type * sovd, Sovd_MethodType method, const char 
                 }
                 else
                 {
-                    Sovd_jsonRaw(&json, "{\"apps\":[");
+                    Json_Raw(&json, "{\"apps\":[");
 
                     for (index = 0U; index < sovd->config.appCount; index++)
                     {
-                        Sovd_jsonRaw(&json, (index == 0U) ? "" : ",");
-                        Sovd_jsonString(&json, sovd->config.apps[index].name);
+                        Json_Raw(&json, (index == 0U) ? "" : ",");
+                        Json_String(&json, sovd->config.apps[index].name);
                     }
 
-                    Sovd_jsonRaw(&json, "]}");
+                    Json_Raw(&json, "]}");
 
-                    if (Sovd_jsonFinish(&json) != CORE_E_OK)
+                    if (Json_Finish(&json) != CORE_E_OK)
                     {
                         result = CORE_E_RESOURCE_UNAVAILABLE;
                     }
