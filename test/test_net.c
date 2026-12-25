@@ -291,8 +291,26 @@ static void net_poll_body(void)
     {
         Net_SocketType *pending = NULL;
         TEST_ASSERT(Net_TcpConnect(&net, "127.0.0.1", port, &pending) == CORE_E_OK);
-        TEST_ASSERT(Net_Poll(&net, entries, 2U, 200, &ready) == CORE_E_OK);
-        TEST_ASSERT((ready == 2U) && ((entries[0].eventsOut & NET_EVENT_READ) != 0U));
+        /* The UDP socket is always writable, so poll the listener alone until the
+         * connection lands. */
+        {
+            Net_PollEntryType listenerOnly[1];
+            uint32_t guard = 0U;
+
+            ready = 0U;
+
+            listenerOnly[0].socket = listener;
+            listenerOnly[0].eventsIn = NET_EVENT_READ;
+            listenerOnly[0].eventsOut = 0U;
+
+            while ((ready == 0U) && (guard < 20U))
+            {
+                TEST_ASSERT(Net_Poll(&net, listenerOnly, 1U, 100, &ready) == CORE_E_OK);
+                guard++;
+            }
+
+            TEST_ASSERT((ready == 1U) && ((listenerOnly[0].eventsOut & NET_EVENT_READ) != 0U));
+        }
         TEST_ASSERT(Net_Close(&net, pending) == CORE_E_OK);
     }
 
