@@ -6,6 +6,7 @@
 
 ### Added
 
+- `Bridge`：与同一 ECU 内 MCU（chassis）之间的片间链路，SoC 端。统一信封（起点 `B5 5A C3 3C`、版本、标志、通道、长度、序号、同步时间戳、CRC32 IEEE 802.3），整条 SOME/IP 报文或原始数据块作为负载；链路本身是一个 Sm 绑定，MCU 提供的服务在本端的代理注册在它上面，MCU 发给本 SoC 的请求交给配置里的本地绑定；静态路由表；接收环按字节重新同步，坏帧只丢一个字节；序号只计数不丢帧；可选 E2E 钩子；七类计数。`ports/host/Bridge_Udp.c` 为开发主机上的 UDP 参考传输。与 chassis 的 `Bridge`（#23）共用信封和 `Bridge_Types.h`，两仓以同一条黄金帧验证。E2E 模块与本模块钩子的适配属于项目层（见 architecture.md）。Closes #54。
 - `Rdiag`：远程诊断会话的车端（dispatch 契约第 4 节）——`open-session`/`close-session`/`sovd-request` 指令，`session-opened`/`session-closed`/`sovd-response` 事件；路径按资源前缀授权，只读会话只接受 GET，读写会话需配置 `allowReadWrite`；请求以会话模式经 `Sovd_Handle` 执行并恢复原模式；事件在通道忙时排队，由主函数补发（`SRS_Rdiag_00001`–`SRS_Rdiag_00006`）。测试注册表里重复的 `test_ota` 条目同时去掉。
 - `Json_FindLast`：取同名成员最后一次出现的原始 token（`SRS_Json_00003`）；`Json_Find` 遇到只是长得像键、后面没有冒号的文本时继续向后找，不再原地循环。
 
