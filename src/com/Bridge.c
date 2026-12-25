@@ -521,7 +521,7 @@ Core_ErrorType Bridge_Receive(Bridge_Type * bridge, const uint8_t * data, uint32
         {
             for (index = 0UL; index < length; index++)
             {
-                const uint16_t position = (uint16_t)((bridge->RxHead + bridge->RxCount + (uint16_t)index) % BRIDGE_RX_BUFFER_SIZE);
+                const uint16_t position = (uint16_t)(((uint32_t)bridge->RxHead + (uint32_t)bridge->RxCount + (uint32_t)index) % BRIDGE_RX_BUFFER_SIZE);
                 bridge->RxBuffer[position] = data[index];
             }
             bridge->RxCount = (uint16_t)(bridge->RxCount + (uint16_t)length);
