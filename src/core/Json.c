@@ -31,7 +31,11 @@
  */
 static void Json_append(Json_Writer * writer, const char * text, uint32_t size)
 {
-    if ((writer->buffer == NULL) || ((writer->length + size) < writer->capacity))
+    if (size == 0U)
+    {
+        /* Nothing to append; the state is unchanged. */
+    }
+    else if ((writer->buffer == NULL) || ((writer->length + size) < writer->capacity))
     {
         if (writer->buffer != NULL)
         {
@@ -239,7 +243,10 @@ Core_ErrorType Json_Finish(Json_Writer * writer)
 
 void Json_Raw(Json_Writer * writer, const char * text)
 {
-    Json_append(writer, text, (uint32_t)strlen(text));
+    if ((writer != NULL) && (text != NULL))
+    {
+        Json_append(writer, text, (uint32_t)strlen(text));
+    }
 }
 
 void Json_String(Json_Writer * writer, const char * text)
