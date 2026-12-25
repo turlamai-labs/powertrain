@@ -33,7 +33,8 @@ add_executable(powertrain_test
     test_bridge.c
     config/Bridge_Cfg.c
     test_dds.c
-    config/Dds_Cfg.c)
+    config/Dds_Cfg.c
+    test_gw.c)
 
 # The UDP transport of the link runs on POSIX hosts only.
 if(UNIX)

@@ -448,4 +448,38 @@ Core_ErrorType Sm_BindingSetProcess(Sm_BindingType * binding, uint16_t process);
 Core_ErrorType Sm_BindingSetSecurity(Sm_BindingType * binding, Sm_SecurityProtectType protect,
                                      Sm_SecurityVerifyType verify, void * securityContext);
 
+/**
+ * @brief Installs the hook that receives the messages no endpoint of a binding handled.
+ * @description The service gateway (Gw) installs it on a binding whose
+ *              messages may belong to a service of another binding. The hook
+ *              receives the plain message (after the protection check) and
+ *              its result is the result of Sm_BindingReceive.
+ * @param binding Binding. Must not be NULL.
+ * @param unrouted Hook; NULL drops unhandled messages again.
+ * @param context Handed to the hook. May be NULL.
+ * @return CORE_E_OK, CORE_E_INVALID_ARG.
+ * @serviceId 0x2b
+ * @reentrant FALSE
+ * @isr FALSE
+ * @srs SRS_Sm_00012
+ */
+Core_ErrorType Sm_BindingSetUnrouted(Sm_BindingType * binding, Sm_UnroutedType unrouted, void * context);
+
+/**
+ * @brief Sends a whole serialized message through a binding as it is.
+ * @description The access hook and the protection of the target binding apply
+ *              as for every message the binding sends; the payload is not
+ *              interpreted.
+ * @param binding Binding to send on. Must not be NULL.
+ * @param message Whole serialized message. Must not be NULL.
+ * @param length Bytes.
+ * @return CORE_E_OK, CORE_E_INVALID_ARG, CORE_E_STATE_VIOLATION for a malformed
+ *         message, CORE_E_NOT_ALLOWED, CORE_E_COMMUNICATION_ERROR.
+ * @serviceId 0x2c
+ * @reentrant FALSE
+ * @isr FALSE
+ * @srs SRS_Sm_00012
+ */
+Core_ErrorType Sm_BindingForward(Sm_BindingType * binding, const uint8_t * message, uint32_t length);
+
 #endif /* SM_H */

@@ -162,7 +162,7 @@ Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、�
  更新与安全    Ucm（OTA 编排）  Crypto  KeyM  SecBoot  Iam  IdsM
  服务          Dm（UDS）  Sovd（车辆 API，ISO 17978）  Phm  Persistency  Log  TimeSync
  云端连接      Ota（OTA 客户端）  Connectivity（到后端的 TLS 通道）
- 通信          Sm（服务管理）  SomeIp  SomeIpSd  Ipc（本机 IPC）  Dds（DDS 绑定）  Net
+ 通信          Sm（服务管理）  SomeIp  SomeIpSd  Ipc（本机 IPC）  Dds（DDS 绑定）  Gw（服务网关）  Net
  基础          Exec（运行管理）  Core（错误码）  Osal（操作系统抽象）
  ──────────────────────────────────────────────────────────────
  操作系统：Linux / QNX（POSIX），AM261x 的 FreeRTOS；lwIP 以源码依赖引入
@@ -179,7 +179,7 @@ src/
   safety/      E2E：端到端保护
   osal/        Osal 接口；osal/posix、osal/freertos 是两个移植
   exec/        Exec（运行管理：机器状态、功能组状态）、Sched（确定性调度）
-  com/         Sm、SomeIp、SomeIpSd、Ipc、Dds
+  com/         Sm、SomeIp、SomeIpSd、Ipc、Dds、Gw
   net/         Net（POSIX 后端在 net/posix）
   service/     Log、Persistency、Phm、Dm、Sovd、TimeSync
   security/    Crypto、SecOC、KeyM、SecBoot、Iam、IdsM
@@ -203,6 +203,7 @@ docs/          规范、架构、需求、路线、agent 约定
 | SomeIp / SomeIpSd | SOME/IP 绑定 | SOME/IP 序列化与反序列化、服务发现（offer/find/subscribe/eventgroup） | 不做 E2E 保护（另立模块） |
 | Ipc | Communication Management（本机绑定） | 同一 SoC 上进程间通信，共享内存加无锁队列 | 不跨 SoC |
 | Bridge | Communication Management（片间绑定） | 与 chassis 的 MCU 之间的成帧链路：统一信封、静态路由、逐字节重同步、可选 E2E 钩子；对上是 MCU 服务的 Sm 绑定 | 不做传输驱动（项目给写/读回调）、不做 E2E 与 SOME/IP 的适配（项目做） |
+| Gw | Communication Management（服务网关） | `Sm` 各绑定之间的静态路由：DDS ↔ Bridge ↔ 本机绑定；Sm 把没有端点处理的报文交给网关，网关查表后经目标绑定原样转发，请求、应答和事件通知同样路由 | 不做协议转换、不做服务发现代理、不做动态路由 |
 | Dds | Communication Management（DDS 绑定） | `Sm` 的 RTPS 2.3 over UDP 绑定：静态发现、DATA/HEARTBEAT/ACKNACK/GAP、reliability/durability/deadline 子集、历史重传；对上是第三方参与者的 Sm 绑定 | 不做动态发现（SPDP/SEDP）、不做 IDL/XTYPES、不做小端、不做加密（项目用 IPsec/TLS 或商业 DDS） |
 | Net | — | TCP/UDP 套接字的固定池抽象：监听、接受（带等待上界）、连接超时、收发超时、poll 多路复用与回调登记 | 不重写 TCP/IP 协议栈（POSIX 走 BSD 套接字，芯片走 lwIP） |
 | Persistency | Persistency | 键值存储和文件存储，掉电安全 | 不做文件系统 |
@@ -337,6 +338,16 @@ CRC 用本仓的 `Crc_CalculateCRC32(data, len, 0xFFFFFFFF, 1)`（IEEE 802.3 变
 **Sm 绑定**：`Dds_BindingInit(binding, dds, writer)` 创建一个发送经指定写者的绑定（上下文是参与者内该写者的链接，一个参与者可有多个绑定）；读者侧把 `Dds_ForwardToBinding` 配成监听器、上下文为对应绑定，收到的样例就进入 `Sm_BindingReceive`。代理注册在绑定上即可请求应答，骨架注册在绑定上即可提供服务；一个绑定的请求与应答走同一个写者（样例负载是完整 SOME/IP 报文，Sm 按 requestId 分发）。
 
 **传输**是两个回调：写回调发一个数据报，读回调由 `Dds_MainFunction` 轮询（读到独立的接收缓冲，避免解析时被发送覆盖）；中断或 socket 线程驱动的传输直接调用 `Dds_Receive`。`ports/host/Dds_Udp.c` 是开发主机上的 UDP 参考传输。
+
+## 服务网关（Gw）
+
+`Gw` 把 `Sm` 的各个绑定接成一张网：`Dds` 绑定上的第三方参与者可以调用注册在 `Bridge` 绑定上的 MCU 服务，MCU 发出的事件也能回到 DDS 代理；一个代理注册在哪个绑定上，报文就先走哪条绑定，路由表决定它接下来去哪。
+
+**未路由钩子**：`Sm` 每收到一条报文先在当前绑定的代理和骨架之间分发；没有任何端点处理它时（`CORE_E_NOT_FOUND`）调用绑定上可选的钩子（`Sm_BindingSetUnrouted`），把整条明文报文交给钩子。钩子返回 `CORE_E_NOT_FOUND` 表示没有路由，此时期待应答的请求照旧回 `E_UNKNOWN_SERVICE`，其他报文静默丢弃；钩子返回其他值即以它为本次接收的结果。
+
+**路由表**：`Gw_ConfigType` 列出若干 `Gw_RouteType{来源绑定, 服务号, 目标绑定}`。`Gw_Init` 校验后对每个不同的来源绑定安装 `Gw_onUnrouted`，钩子解析报文头，按（来源绑定、服务号）查表，命中后调用 `Sm_BindingForward(目标绑定, 报文, 长度)`——目标绑定的访问钩子和保护照常生效，负载不解释、不拷贝到堆上。转发成功按路由计数，另有无路由和转发失败的计数。
+
+**边界**：网关只按服务号路由，不看方法号；`Sm` 的报文头不带实例号，同一服务的不同实例要在配置里用不同的绑定或服务号区分。它不做协议转换：两端都是 `Sm` 的 SOME/IP 报文。
 
 **与 AP 的互操作边界**：与 AP 的 DDS 实现互通要求对方接受静态配置的对端（无发现）和大端数据；需要完整发现、类型系统和 QoS 协商的项目应接入商业或开源 DDS 实现作为 `Sm` 的另一个绑定——本模块的接口（绑定 + 写者/读者配置）保持不变。
 ## 产品线与仓库划分

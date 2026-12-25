@@ -47,7 +47,8 @@
 | SRS_Sm_00009 | 骨架按客户端列表发送通知（请求号 = 客户端号 << 16）；AddClient 幂等、满了 CORE_E_RESOURCE_UNAVAILABLE；RemoveClient 后不再收到 | `sm_event` |
 | SRS_Sm_00010 | 绑定可选安装保护/校验钩子：发送前对整条序列化报文追加认证器，接收时先校验并剥离再分发；校验失败返回钩子的结果且不分发；钩子必须成对安装，置空即移除 | `secoc_binding` |
 | SRS_Sm_00011 | 绑定可选安装访问钩子并记录属主进程号：发送前和接收分发前各询问一次，钩子拒绝则 CORE_E_NOT_ALLOWED，报文不发出、不分发；置空即移除 | `iam_hook` |
-| SRS_Iam_00001 | 规则表按进程、资源、权限位存放；初始化安装配置规则（权限位为零的跳过），表满 CORE_E_RESOURCE_UNAVAILABLE | `iam_rules` |
+| SRS_Iam_000
+| SRS_Sm_00012 | 未路由钩子：绑定可选安装一个钩子；没有端点处理的报文（CORE_E_NOT_FOUND）交给钩子，钩子返回 CORE_E_NOT_FOUND 时，期待应答的请求按原样回 E_UNKNOWN_SERVICE，否则不答复；`Sm_BindingForward` 把一条完整的 SOME/IP 报文经目标绑定原样发出（访问钩子和保护照常生效），`Sm_BindingSetUnrouted` 置空即移除 | `gw_request`、`gw_route` |01 | 规则表按进程、资源、权限位存放；初始化安装配置规则（权限位为零的跳过），表满 CORE_E_RESOURCE_UNAVAILABLE | `iam_rules` |
 | SRS_Iam_00002 | Check 要求请求的权限位全部被同一规则持有，否则 CORE_E_NOT_ALLOWED 并累计拒绝数（供 IdsM 轮询）；可读进程对资源的权限位 | `iam_rules` |
 | SRS_Iam_00003 | 运行时可授权（并入已有规则或新建）和撤销（删位，无位的规则删除；无规则 CORE_E_NOT_FOUND） | `iam_rules` |
 | SRS_Iam_00004 | `Iam_SmAccess` 作为 Sm 访问钩子：资源 = 服务号与去掉事件位的方法/事件号，请求与响应要 INVOKE，通知要 NOTIFY | `iam_hook` |
@@ -185,3 +186,7 @@
 | SRS_Dds_00008 | GAP 与尽力而为：读者收到 GAP 把期望值推进到 gapStart；`BEST_EFFORT` 读者收到什么交付什么，不发 ACKNACK | `dds_gap_submessage_advances_the_expected_sequence`、`dds_best_effort_reader_delivers_what_arrives` |
 | SRS_Dds_00009 | 截止期与统计：读者的 `DeadlineTicks` 非 0 时，连续这么多滴答没有该写者的 DATA 或 HEARTBEAT 即上报 `DDS_DEADLINE_MISSED`；`Dds_GetWriterStats`/`Dds_GetReaderStats` 返回已发、重传、已收、已交付、重复、缺口计数 | `dds_deadline_missed_is_reported`、`dds_in_order_delivery_and_duplicates` |
 | SRS_Dds_00010 | 传输与容错：传输是写回调和可空的轮询读回调；`Dds_Receive` 拒绝非 RTPS、小端、长度不符或对端未配置的数据报并计入 `Rejected`，其余子消息继续解析；`Dds_MainFunction` 轮询传输、发心跳、监控截止期；`ports/host/Dds_Udp.c` 为主机参考传输 | `dds_polled_transport_feeds_both_sides`、`dds_udp_transport_carries_a_datagram` |
+| SRS_Gw_00001 | 路由表：静态路由表为（来源绑定、服务号）到目标绑定的映射；一张表最多 `GW_ROUTE_MAX` 条 | `gw_route` |
+| SRS_Gw_00002 | 生命周期：`Gw_Init` 校验路由表（两条不同绑定、服务号非 0、同一来源绑定上同一服务只出现一次、数量 1..`GW_ROUTE_MAX`），对每个来源绑定安装钩子；不合法的配置返回 CORE_E_STATE_VIOLATION 且不动任何钩子；`Gw_DeInit` 移除钩子 | `gw_route` |
+| SRS_Gw_00003 | 转发：钩子按报文的服务号查路由表，命中则把整条报文经目标绑定原样转发，不解释负载；请求、应答和事件通知同样处理；没有路由返回 CORE_E_NOT_FOUND，目标绑定拒绝返回其错误 | `gw_request` |
+| SRS_Gw_00004 | 统计：按路由计数转发成功的报文，另计无路由和转发失败的报文；`Gw_GetForwardedCount` 读单条路由的计数 | `gw_route`、`gw_request` |

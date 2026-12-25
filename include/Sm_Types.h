@@ -106,6 +106,12 @@ typedef Core_ErrorType (*Sm_AccessCheckType)(void * context, uint16_t process, u
 #define SM_PERMISSION_INVOKE 0x01U /* Request or reply of a method. */
 #define SM_PERMISSION_NOTIFY 0x02U /* Event notification. */
 
+struct Sm_BindingType;
+
+/** Hands a message that no endpoint of a binding handled to another binding (service gateway). */
+typedef Core_ErrorType (*Sm_UnroutedType)(void * context, struct Sm_BindingType * binding, const uint8_t * message,
+                                         uint32_t length);
+
 /** Binding: one transport and the endpoints registered on it. */
 typedef struct Sm_BindingType
 {
@@ -123,6 +129,8 @@ typedef struct Sm_BindingType
     uint32_t proxyCount; /* Number of registered proxies. */
     Sm_SkeletonType * skeletons[SM_BINDING_SKELETON_MAX]; /* Registered skeletons. */
     uint32_t skeletonCount; /* Number of registered skeletons. */
+    Sm_UnroutedType unrouted; /* Optional; called with a message nobody handled. */
+    void * unroutedContext; /* Handed to unrouted. */
 } Sm_BindingType;
 
 /** One queued request of a skeleton. */
