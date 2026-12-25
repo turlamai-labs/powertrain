@@ -10,7 +10,7 @@
  *   deadlines that ran out of time. The first violation of an entity
  *   reports the reaction and freezes its supervision until a restart.
  * @srs SRS_Phm_00001, SRS_Phm_00002, SRS_Phm_00003, SRS_Phm_00004, SRS_Phm_00005
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

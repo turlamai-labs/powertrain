@@ -1,6 +1,6 @@
 # Powertrain agent contract
 
-私有仓库。车规 SoC 基础软件栈（C，运行管理、面向服务通信、SOME/IP、存储、诊断、更新、信息安全），`chassis`（CP 端）的配套库。版权人 Ren Ji (ren.ji)。
+公开仓库，Apache-2.0 许可。车规 SoC 基础软件栈（C，运行管理、面向服务通信、SOME/IP、存储、诊断、更新、信息安全），`chassis`（CP 端）的配套库。版权人 Ren Ji (ren.ji)。
 
 ## 必读真源
 

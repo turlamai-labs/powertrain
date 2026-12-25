@@ -10,7 +10,7 @@
  *   messages in between), a step beyond it is a synchronization error
  *   unless the maximum spans the whole counter range.
  * @srs SRS_E2E_00001, SRS_E2E_00002, SRS_E2E_00003, SRS_E2E_00004, SRS_E2E_00005
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

@@ -17,7 +17,7 @@
  *   events back. A route from a binding to itself is rejected. The
  *   payload is never interpreted and nothing is allocated at run time.
  * @srs SRS_Gw_00002 SRS_Gw_00003 SRS_Gw_00004
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

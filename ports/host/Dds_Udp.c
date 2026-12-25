@@ -9,7 +9,7 @@
  *   the locator of its sender. The callbacks plug into the Dds
  *   configuration. Project transports implement the same two callbacks
  *   over the UDP socket of their TCP/IP stack (lwIP or BSD).
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: POSIX sockets.

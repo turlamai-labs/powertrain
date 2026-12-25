@@ -9,7 +9,7 @@
  *   the only question the protocols ask: what is the value of this key in a
  *   flat object. Nested objects are passed through as raw token text.
  *   No dynamic memory, no external library.
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

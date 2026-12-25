@@ -7,7 +7,7 @@
  *   key. The authenticator is a truncated CMAC over the message followed by
  *   the freshness value; the receiver accepts a message only when its
  *   freshness value is newer than the last accepted one.
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

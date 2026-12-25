@@ -1,10 +1,10 @@
 # Powertrain
 
-私有、专有的车规 SoC 基础软件栈，C 实现：运行管理、面向服务通信（SOME/IP 与服务发现）、进程间通信、存储、日志、诊断、信息安全（密码算法、密钥管理、安全启动、SecOC）和软件更新（OTA）。按 Adaptive AUTOSAR 的功能集群和命名组织，可以逐模块替换商业 AP 中间件，不依赖 AUTOSAR 工具链。它是 `chassis`（同一 ECU 上 MCU 侧的 CP 形态的栈）的配套库。
+开源的车规 SoC 基础软件栈，C 实现：运行管理、面向服务通信（SOME/IP 与服务发现）、进程间通信、存储、日志、诊断、信息安全（密码算法、密钥管理、安全启动、SecOC）和软件更新（OTA）。按 Adaptive AUTOSAR 的功能集群和命名组织，可以逐模块替换商业 AP 中间件，不依赖 AUTOSAR 工具链。它是 `chassis`（同一 ECU 上 MCU 侧的 CP 形态的栈）的配套库。
 
 **状态：阶段 0（Core、Osal、Exec 带主机单元测试，其余待做）。** 这里还没有任何可用于量产的东西。见 `docs/roadmap.md`。
 
-本仓库为专有软件，版权人 Ren Ji (ren.ji) 保留所有权利，访问本仓库不构成任何许可；见 `LICENSE.txt`。
+本仓库按 Apache License 2.0 授权，见 `LICENSE`。可在该许可条款下使用、修改和分发本软件；软件不提供任何担保。
 
 ## 目录
 
@@ -47,5 +47,5 @@ racket tools/check-headers.rkt .
 
 ## 相关仓库
 
-- `chassis`（私有，C）：MCU 侧的基础软件栈（CAN、LIN、以太网、诊断、NvM、引导加载程序）。两套栈共用信息安全和更新的设计，见 `docs/architecture.md`。
-- `casting`（私有，Racket）：`chassis` 的配置工具；`machining` 是本栈对应的工具。
+- `chassis`（开源，C）：MCU 侧的基础软件栈（CAN、LIN、以太网、诊断、NvM、引导加载程序）。两套栈共用信息安全和更新的设计，见 `docs/architecture.md`。
+- `casting`（开源，Racket）：`chassis` 的配置工具；`machining` 是本栈对应的工具。

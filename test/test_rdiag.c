@@ -5,7 +5,7 @@
  * @description
  *   The transport of Conn is replaced by a log of the sent bytes and a queue
  *   of received lines, so every event of the contract is read back verbatim.
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

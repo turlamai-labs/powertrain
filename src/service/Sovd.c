@@ -11,7 +11,7 @@
  *   are encoded unmasked (server) and decoded masked (client).
  * @srs SRS_Sovd_00001, SRS_Sovd_00002, SRS_Sovd_00003, SRS_Sovd_00004, SRS_Sovd_00005,
  *      SRS_Sovd_00006, SRS_Sovd_00007, SRS_Sovd_00008
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

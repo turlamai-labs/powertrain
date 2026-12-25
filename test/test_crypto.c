@@ -1,7 +1,7 @@
 /**
  * @file test_crypto.c
  * @brief Tests of the cryptographic service with a deterministic stub engine.
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  */

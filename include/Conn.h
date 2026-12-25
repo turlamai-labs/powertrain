@@ -9,7 +9,7 @@
  *   newline-delimited JSON objects as defined by the dispatch contract
  *   (contract-version 1): commands carry a monotonic sequence and a
  *   signature, events are retried until the backend acknowledges the id.
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

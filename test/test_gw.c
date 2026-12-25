@@ -11,7 +11,7 @@
  *   without a route, a target binding that refuses, the target binding's
  *   access hook and the de-initialization.
  * @srs SRS_Gw_00002, SRS_Gw_00003, SRS_Gw_00004, SRS_Sm_00012
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  */
 
 #include <string.h>

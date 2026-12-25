@@ -22,7 +22,7 @@
          racket/path
          racket/string)
 
-(define expected-copyright "Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.")
+(define expected-copyright "Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.")
 (define expected-author "@author ren.ji")
 
 (define (c-file? path)

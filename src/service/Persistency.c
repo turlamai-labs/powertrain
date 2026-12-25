@@ -9,7 +9,7 @@
  *   cleared is obsolete and is erased before it is written again; a block
  *   with the magic but a bad CRC is a torn write and is ignored at open.
  * @srs SRS_Persistency_00001, SRS_Persistency_00002, SRS_Persistency_00003, SRS_Persistency_00004
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

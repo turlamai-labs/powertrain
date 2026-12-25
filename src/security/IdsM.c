@@ -9,7 +9,7 @@
  *   threshold; crossing it raises the alert once, dropping to a quarter
  *   of the threshold or below clears it.
  * @srs SRS_IdsM_00001, SRS_IdsM_00002, SRS_IdsM_00003
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.
