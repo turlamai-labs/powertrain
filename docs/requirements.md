@@ -128,3 +128,11 @@
 | SRS_Dm_00003 | 安全访问 0x27：请求种子经端口回调生成；发送 key 时先校验时序（无种子 0x24、层级不符 0x24），key 错误 NRC 0x35，连续错 key 达到配置次数后锁定并回 NRC 0x36（之后所有 0x27 都回 0x36 直到重新初始化）；已解锁时请求种子回零种子 | `dm_security` |
 | SRS_Dm_00004 | 数据与例程：0x22 支持多个 DID（本地回调读取；CHASSIS 目标的 DID 经 forward 转发到 chassis 的 Dcm 并拼回结果），0x2E 按会话位与安全位检查，0x31 启动/停止/查询结果并回例程状态；未知 DID/例程 NRC 0x31，会话不允许 0x7F，需要安全访问 0x33；0x19 按状态掩码读 DTC、0x14 清除 DTC、0x11 复位均经端口回调，端口未提供回 0x11；未知服务回 0x11 | `dm_data` |
 | SRS_Dm_00005 | DoIP 接收：校验协议版本（不符 NOT_ALLOWED）、负载类型必须为 0x8001（否则 NOT_SUPPORTED）、负载长度与目标逻辑地址（不符 INVALID_ARG / NOT_ALLOWED）；应答包装为 0x8002，源地址为本机、目标地址为请求的源地址；抑制正响应时不产生应答包 | `dm_doip` |
+| SRS_Net_00001 | 初始化后套接字池为空、计数为零（打开数、关闭数、收发字节、超时数、错误数可读）；`Net_Ipv4`/`Net_Ipv4Byte` 在四个字节与 32 位主机序地址之间换算，索引越界返回 0 | `net_init` |
+| SRS_Net_00002 | 打开套接字从固定池分配（TCP/UDP 两种协议），绑定本地端口（0 由系统选），并设置默认收发超时；未初始化 NOT_INITIALIZED、未知协议 INVALID_ARG、池满 RESOURCE_UNAVAILABLE、系统失败 COMMUNICATION_ERROR；关闭释放槽位并清除回调登记，重复关闭或关闭非本池套接字 STATE_VIOLATION | `net_init` |
+| SRS_Net_00003 | TCP 监听：`Net_TcpListen` 进入监听并把套接字设为非阻塞（accept 永不阻塞）；`Net_TcpAccept` 在连接超时内等待一个挂起连接，取到后分配新套接字、恢复阻塞模式并报告对端地址，无连接时返回 OK 且输出 NULL，池满 RESOURCE_UNAVAILABLE | `net_tcp`、`net_poll` |
+| SRS_Net_00004 | TCP 连接：`Net_TcpConnect` 只接受点分 IPv4 文本（其他格式 INVALID_ARG），非阻塞连接加 poll 等待可写，超时 TIMEOUT、被拒或出错 COMMUNICATION_ERROR，失败时释放套接字且输出 NULL；成功后恢复阻塞模式 | `net_tcp` |
+| SRS_Net_00005 | 面向连接的收发：`Net_Send` 报告实际交给系统的字节数（可少于长度）；`Net_Receive` 返回收到的字节数，0 表示对端关闭；无数据按接收超时返回 TIMEOUT；NULL 参数、零长度、未打开的套接字分别 INVALID_ARG / STATE_VIOLATION | `net_tcp` |
+| SRS_Net_00006 | UDP 收发：`Net_SendTo`/`Net_ReceiveTo` 带对端地址与端口（主机序），接收报告发送方；在 TCP 套接字上调用 STATE_VIOLATION，超时 TIMEOUT | `net_udp` |
+| SRS_Net_00007 | 选项：非阻塞模式（记录在套接字上）、地址复用、收发超时（毫秒）、TCP 保活、UDP 广播；平台不支持的选项 NOT_SUPPORTED，未知选项 INVALID_ARG，系统拒绝 COMMUNICATION_ERROR 并计错误 | `net_poll` |
+| SRS_Net_00008 | 多路复用：`Net_Poll` 对一组套接字等待读/写事件，0 超时立即返回，无事件 TIMEOUT，输出每项的事件位（含错误）；`Net_SetCallback` 登记回调（无事件位 INVALID_ARG），`Net_MainFunction` 轮询所有已登记套接字并调用就绪者，无登记时只等待 | `net_poll` |

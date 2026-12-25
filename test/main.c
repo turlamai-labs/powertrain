@@ -40,6 +40,7 @@ int main(void)
     (void)test_e2e();
     (void)test_phm();
     (void)test_dm();
+    (void)test_net();
 #ifdef POWERTRAIN_HAVE_OPENSSL
     (void)test_crypto_vectors();
 #endif
