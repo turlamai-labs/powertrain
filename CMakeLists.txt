@@ -53,6 +53,7 @@ add_library(powertrain_core STATIC
     src/security/IdsM.c
     src/security/Iam.c
     src/service/Persistency.c
+    src/service/Phm.c
     src/update/Ucm.c
     src/osal/posix/Osal_Posix.c)
 
