@@ -112,3 +112,9 @@
 | SRS_Sched_00003 | RunOnce 等到条目的绝对时刻（Osal_SleepUntilNs，已过立即执行、不累积漂移），运行任务到结束；迟到量（相对表偏移）超过阈值和运行时间超过 WCET（0 为不检查）只计数并报告给监控回调，不跳过、不修复；每个任务的激活数、最大迟到、最大运行时间和超时数可读 | `sched_run`、`sched_late` |
 | SRS_Sched_00004 | 全局时间被纠正后，ReAnchor 给出的新起点在下一个超周期边界生效（已在首条目之前则立即生效）；当前超周期按原表走完 | `sched_reanchor` |
 | SRS_Sched_00005 | 执行器计数可读：已开始的超周期数、迟到总数、超时总数、最大迟到量；状态可读 | `sched_run`、`sched_late`、`sched_reanchor` |
+| SRS_Crc_00001 | 提供 AUTOSAR CRC 库的五个例程：CRC-8 SAE J1850（0x1D）、CRC-8 H2F（0x2F）、CRC-16 CCITT-FALSE（0x1021）、CRC-32 IEEE 802.3、CRC-32 0xF4ACFB13；按位计算不放表，可重入；按 AUTOSAR 约定支持分段续算（上次结果作起始值、isFirstCall 为 FALSE）；对 "123456789" 的结果与公开校验值一致（0x4B、0xDF、0x29B1、0xCBF43926、0x1697D06A） | `crc_vectors` |
+| SRS_E2E_00001 | Profile 1 保护：写 4 位计数器（0..14 循环）到配置字节的低半字节，CRC-8 SAE J1850 覆盖 Data ID（BOTH/LOW/ALT/NIBBLE 四种模式）和除 CRC 字节外的全部字节，NIBBLE 模式把 Data ID 高字节的低半字节放在计数器字节的高半字节；配置非法（模式、偏移越界）返回参数错误 | `e2e_p01` |
+| SRS_E2E_00002 | Profile 1 检查：先比 CRC（不符 WRONGCRC），再按计数器步进判断：0 为 REPEATED，1 为 OK，2..MaxDeltaCounter 为 OKSOMELOST 并跟随计数器，超过为 SYNCERR（MaxDeltaCounter 为 14 时视为 OK 不失步） | `e2e_p01` |
+| SRS_E2E_00003 | Profile 2：4 位计数器（0..15）选择 16 个 Data ID 之一，CRC-8 0x2F 覆盖该 ID 和除 CRC 字节外的数据；检查同 Profile 1 但无 OKSOMELOST（步进 1..MaxDeltaCounter 为 OK） | `e2e_p02` |
+| SRS_E2E_00004 | Profile 4：8 字节头 = 长度（2 字节大端）+ 计数器（2 字节大端，不计入 CRC）+ CRC-32 0xF4ACFB13（4 字节大端，覆盖长度、4 字节 Data ID 和头后的数据）；检查时长度或 CRC 不符为 WRONGCRC，计数器按 16 位范围判断 | `e2e_p04` |
+| SRS_E2E_00005 | Profile 5：8 位计数器（不计入 CRC），CRC-16 CCITT-FALSE 两字节大端覆盖 2 字节 Data ID 和除 CRC 字节外的数据；检查同 Profile 2（256 位范围） | `e2e_p05` |

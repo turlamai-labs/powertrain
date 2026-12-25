@@ -36,6 +36,8 @@ int main(void)
     (void)test_idsm();
     (void)test_timesync();
     (void)test_sched();
+    (void)test_crc();
+    (void)test_e2e();
 #ifdef POWERTRAIN_HAVE_OPENSSL
     (void)test_crypto_vectors();
 #endif
