@@ -36,6 +36,7 @@ int test_timesync(void);
 int test_sched(void);
 int test_crc(void);
 int test_e2e(void);
+int test_phm(void);
 
 #ifdef POWERTRAIN_HAVE_OPENSSL
 int test_crypto_vectors(void);

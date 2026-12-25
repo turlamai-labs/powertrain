@@ -79,6 +79,11 @@
 - 安全相关数据（SOME/IP 负载、共享内存、总线）在序列化后由 E2E 加计数器和 CRC：发送前 `Protect`，接收后 `Check` 得到状态（OK / OKSOMELOST / REPEATED / WRONGCRC / SYNCERR），由调用方决定处置；计数器状态按数据元素由调用方保存。
 - 实现 AUTOSAR Profile 1（CRC-8 SAE J1850，4 位计数器，四种 Data ID 模式）、Profile 2（CRC-8 0x2F，按计数器选 Data ID）、Profile 4（CRC-32 0xF4ACFB13，16 位长度与计数器）和 Profile 5（CRC-16 CCITT-FALSE，8 位计数器）；CRC 参数与 AUTOSAR 一致，所以与其他 AUTOSAR E2E 实现互通。
 - CRC 由 `Crc` 模块统一提供（AUTOSAR CRC 库的五个例程，支持分段续算）；Persistency 的记录校验也走它，库里不再有第二份 CRC 实现。与 chassis 的 E2E/CRC 接口约定相同，两边的算法与测试向量一致。
+### Phm 进程健康监控
+
+- 被监视实体（进程或功能组）运行时上报检查点，三类监督：Alive（每个被监视的检查点必须在其超时内再次到达）、Deadline（起始到结束检查点的时长落在窗口内，太早在上报时判定，太晚在主函数判定）、逻辑监督（检查点先后必须符合配置的允许关系）。
+- 首次违规把实体置为 FAILED 并调用一次反应回调（实体号、原因、检查点）；之后该实体的检查点被忽略，直到项目重启进程后调用 `Phm_Restart`（监督重新开始，历史失败数保留）。反应由项目映射到 Exec：重启进程或切换功能组状态。
+- 状态与计数可读，供 SOVD 的故障数据和 IdsM 的轮询传感器使用；Sched 的迟到/超限计数也可以接进来作为实体信号。
 
 
 ## 定位
@@ -152,7 +157,7 @@ docs/          规范、架构、需求、路线、agent 约定
 | E2E | E2E Protection（Profile 1/2/4/5） | 端到端保护：计数器 + Data ID + CRC，检测重复、丢失、乱序、伪装、损坏；供应用和 Phm 使用 | 不做超时监控（调用方按状态处置） |
 | Crc | CRC Supervision | CRC-8 J1850/H2F、CRC-16、CRC-32、CRC-32 P4，AUTOSAR 参数，可续算 | 不做硬件 CRC |
 | Dm | Diagnostics | SoC 侧 UDS 服务（经 DoIP），并把 MCU 的诊断转发到 chassis 的 Dcm | 不做刷写 MCU（由 Ucm 经 chassis FBL 完成） |
-| Phm | Health Monitoring | 进程健康监控、存活监督、故障反应 | 不做硬件看门狗驱动（项目移植） |
+| Phm | Platform Health Management | 进程健康监控：Alive、Deadline、逻辑监督，故障反应回调（项目映射到 Exec 重启或功能组降级） | 不做重启本身（Exec 与项目做） |
 | Crypto / KeyM | Crypto, Key Management | 对称/非对称加密、哈希、签名，密钥存储和生命周期；引擎对接芯片的安全模块（HSE、SE） | 不实现算法库（源码依赖引入） |
 | SecBoot | — | SoC 侧安全启动：校验应用镜像的签名，验证链交由项目的 ABL | 不做 Boot ROM |
 | Ucm | Update and Configuration Management | 软件包解析、A/B 分区切换、更新状态机、失败回滚；MCU 侧刷写交给 chassis FBL | 不连云端，软件包由 Ota 下载 |

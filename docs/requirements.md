@@ -118,3 +118,8 @@
 | SRS_E2E_00003 | Profile 2：4 位计数器（0..15）选择 16 个 Data ID 之一，CRC-8 0x2F 覆盖该 ID 和除 CRC 字节外的数据；检查同 Profile 1 但无 OKSOMELOST（步进 1..MaxDeltaCounter 为 OK） | `e2e_p02` |
 | SRS_E2E_00004 | Profile 4：8 字节头 = 长度（2 字节大端）+ 计数器（2 字节大端，不计入 CRC）+ CRC-32 0xF4ACFB13（4 字节大端，覆盖长度、4 字节 Data ID 和头后的数据）；检查时长度或 CRC 不符为 WRONGCRC，计数器按 16 位范围判断 | `e2e_p04` |
 | SRS_E2E_00005 | Profile 5：8 位计数器（不计入 CRC），CRC-16 CCITT-FALSE 两字节大端覆盖 2 字节 Data ID 和除 CRC 字节外的数据；检查同 Profile 2（256 位范围） | `e2e_p05` |
+| SRS_Phm_00001 | 监视器静态分配；每个被监视实体按编号配置：Alive 监督（检查点 + 超时）、Deadline 监督（起始/结束检查点 + 最小/最大时长，最大值不小于最小值）、逻辑监督（允许的检查点先后关系，`PHM_CHECKPOINT_ANY` 表示任意前驱）；实体号重复返回 CORE_E_RESOURCE_UNAVAILABLE，数量超上限 CORE_E_OUT_OF_RANGE；初始化后全部 OK，反应回调必填 | `phm_init` |
+| SRS_Phm_00002 | Checkpoint 更新对应 Alive 监督的时间戳、开启/结束对应 Deadline（结束时不足最小值立即判 DEADLINE_EARLY）、按逻辑规则核对与前驱的先后（不允许则判 LOGICAL）；FAILED 或 DISABLED 实体的检查点被忽略，所以一次故障只上报一次 | `phm_alive`、`phm_deadline`、`phm_logical` |
+| SRS_Phm_00003 | MainFunction 周期检查：Alive 检查点超过超时未到判 ALIVE_TIMEOUT，运行中的 Deadline 超过最大值判 DEADLINE_TIMEOUT；判定后实体进入 FAILED 并调用反应回调一次 | `phm_alive`、`phm_deadline` |
+| SRS_Phm_00004 | 项目重启进程后调用 Restart：实体回到 OK，所有监督重新开始，历史失败数保留；SetEnabled 关闭监督（不再判定、忽略检查点），重新开启等同于重启 | `phm_alive` |
+| SRS_Phm_00005 | 可读实体状态（OK/FAILED/DISABLED，未配置返回 DISABLED）、总失败数和单实体失败数（供 SOVD、IdsM 读取） | `phm_init`、`phm_alive` |

@@ -21,7 +21,8 @@ add_executable(powertrain_test
     test_timesync.c
     test_sched.c
     test_crc.c
-    test_e2e.c)
+    test_e2e.c
+    test_phm.c)
 
 target_include_directories(powertrain_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/config)
 target_link_libraries(powertrain_test PRIVATE powertrain_core)
