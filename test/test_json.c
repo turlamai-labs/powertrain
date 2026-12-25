@@ -107,6 +107,30 @@ static void json_reader_body(void)
     TEST_ASSERT(Json_Value(start, length, &token) == CORE_E_OK);
     TEST_ASSERT((token.type == JSON_STRING) && (strcmp(token.value.text, "x y") == 0));
 
+    /* The last occurrence wins, so a member inside the payload is not taken;
+     * text that only looks like the key is skipped without hanging. */
+    {
+        static const char * const nested =
+            "{\"id\":\"c1\",\"type\":\"download\",\"payload\":{\"signature\":\"inner\",\"sequence\":1},"
+            "\"sequence\":5,\"signature\":\"good\"}";
+
+        TEST_ASSERT(Json_Find(nested, "signature", &start, &length) == CORE_E_OK);
+        TEST_ASSERT((length == 7U) && (strncmp(start, "\"inner\"", 7U) == 0));
+        TEST_ASSERT(Json_FindLast(nested, "signature", &start, &length) == CORE_E_OK);
+        TEST_ASSERT((length == 6U) && (strncmp(start, "\"good\"", 6U) == 0));
+        TEST_ASSERT(Json_FindLast(nested, "sequence", &start, &length) == CORE_E_OK);
+        TEST_ASSERT(Json_Value(start, length, &token) == CORE_E_OK);
+        TEST_ASSERT((token.type == JSON_UINT32) && (token.value.unsignedInt == 5U));
+        TEST_ASSERT(Json_FindLast(nested, "type", &start, &length) == CORE_E_OK);
+        TEST_ASSERT((length == 10U) && (strncmp(start, "\"download\"", 10U) == 0));
+        TEST_ASSERT(Json_FindLast(nested, "missing", &start, &length) == CORE_E_NOT_FOUND);
+        TEST_ASSERT(Json_Find("{\"t\":\"\\\"signature\\\" is a member\"}", "signature", &start, &length)
+                    == CORE_E_NOT_FOUND);
+        TEST_ASSERT(Json_Find("{\"a\":{\"b\":1}}", "b", &start, &length) == CORE_E_OK);
+        TEST_ASSERT(Json_Value(start, length, &token) == CORE_E_OK);
+        TEST_ASSERT(token.value.unsignedInt == 1U);
+    }
+
     /* Errors: unknown key, bad literal, long string, NULL pointers. */
     TEST_ASSERT(Json_Find(body, "missing", &start, &length) == CORE_E_NOT_FOUND);
     TEST_ASSERT(Json_Value("maybe", 5U, &token) == CORE_E_INVALID_ARG);

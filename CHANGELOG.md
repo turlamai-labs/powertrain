@@ -6,6 +6,8 @@
 
 ### Added
 
+- `Json_FindLast`：取同名成员最后一次出现的原始 token（`SRS_Json_00003`）；`Json_Find` 遇到只是长得像键、后面没有冒号的文本时继续向后找，不再原地循环。
+
 - 仓库基础：专有许可、编码与注释规范、注释规范自动检查、CI（gcc 和 clang 两种编译器编译并运行单元测试）。
 - `Core_Error`：全模块共用的错误码和名称转换。
 - `Osal`：线程、互斥、条件变量、单调时钟的抽象层和 POSIX 移植，对象由调用方静态分配。
@@ -38,3 +40,7 @@
 - `Ota`（Update）：更新代理——软件清单、包签名与逐组件 SHA-256 校验的下载、安装结果回报、重启续报与 confirm；一条待发事件跟随 Conn 的单待确认位。Closes #24
 - 清理误提交的 `build-asan/` 构建产物，`build-asan/` 与 `build-clang/` 加入 `.gitignore`。
 - 文档：架构（含与 `chassis` 的分工、信息安全的两半设计、SOVD 与 OTA 的完整链路、产品线划分）、路线（含信息安全、SOVD、更新与远程诊断阶段）、需求、agent 约定。
+
+### Fixed
+
+- `Conn` 的签名规则：指令的 `signature` 必须是最后一个成员，签名对象是去掉结尾的 `signature` 成员后的原文；payload 里的 `signature`（如 `download` 携带的清单签名）原样参与签名，`signature`、`sequence` 两成员按最后一次出现读取。对应 dispatch PR #14 的契约修订。
