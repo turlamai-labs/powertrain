@@ -18,34 +18,21 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "Crc.h"
 #include "Persistency.h"
 
 #define PERSISTENCY_MAGIC 0x5057504BU /* "PWPK" big endian. */
 #define PERSISTENCY_FREE 0xFFFFU
 
 /**
- * @brief Computes the CRC-32 (IEEE 802.3) of a byte range.
+ * @brief Computes the CRC-32 (IEEE 802.3) of a byte range through the Crc module.
  * @param data Bytes. Must not be NULL when length is not 0.
  * @param length Bytes.
  * @return CRC-32.
  */
 static uint32_t Persistency_crc32(const uint8_t * data, uint32_t length)
 {
-    uint32_t crc = 0xFFFFFFFFU;
-    uint32_t index;
-
-    for (index = 0U; index < length; index++)
-    {
-        uint32_t bit;
-
-        crc ^= data[index];
-        for (bit = 0U; bit < 8U; bit++)
-        {
-            crc = ((crc & 1U) != 0U) ? ((crc >> 1U) ^ 0xEDB88320U) : (crc >> 1U);
-        }
-    }
-
-    return crc ^ 0xFFFFFFFFU;
+    return Crc_CalculateCRC32(data, length, 0xFFFFFFFFUL, 1U);
 }
 
 /**
