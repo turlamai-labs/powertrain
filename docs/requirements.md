@@ -144,3 +144,6 @@
 | SRS_Sovd_00006 | 诊断入口：`POST /vehicle/apps/{app}/diagnostics` 的 `{"request":"22F187"}` 十六进制解码为 UDS 请求交给端口（经 Dm），应答以 `{"response":"62F18701"}` 返回，UDS 负响应也是 200；十六进制非法或为空 400，GET/PUT/DELETE 405 | `sovd_write` |
 | SRS_Sovd_00007 | 访问模式：只读模式下所有写操作（PUT、DELETE、POST diagnostics）返回 403 并计数，GET 不受影响；写操作中端口返回 NOT_FOUND/NOT_SUPPORTED/INVALID_ARG/STATE_VIOLATION 分别映射为 404/501/400/409，其他错误 500；未知资源 404；4xx/5xx 且无正文时生成 `{"error":"..."}` | `sovd_write`、`sovd_read` |
 | SRS_Sovd_00008 | WebSocket 帧：服务端编码不带掩码（短帧 2 字节头、126 为 4 字节头、更长为 10 字节头）；解析客户端帧必须带掩码（否则 COMMUNICATION_ERROR），在原缓冲内解掩码并返回 opcode、载荷偏移与长度，截断帧 INVALID_ARG | `sovd_ws` |
+| SRS_Json_00001 | 写入器：固定缓冲上的游标，Begin/End、Key（按上一个字符决定是否补逗号）、Raw、Int、Uint、Double、Bool 顺序追加；每步检查剩余空间，溢出不越界并在 Finish 报 RESOURCE_UNAVAILABLE；缓冲为 NULL 时只统计长度 | `json_writer` |
+| SRS_Json_00002 | 字符串转义：引号、反斜杠加反斜杠，换行、制表、回车以及其余小于 0x20 的字符写成 `\n`、`\t`、`\r`、`\u00XX` | `json_string` |
+| SRS_Json_00003 | 读取：Json_Find 按键取一个原始 token（字符串连闭合引号、数字、字面量、按括号配平的对象/数组），键不存在 NOT_FOUND；Json_Value 转为类型化值，字符串解转义（含 `\uXXXX` 到 UTF-8，不支持代理对），数字必须整段是数字，未闭合字符串、未知字面量、NULL 入参均 INVALID_ARG | `json_reader` |

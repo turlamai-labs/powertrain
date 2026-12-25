@@ -37,6 +37,7 @@ find_package(Threads REQUIRED)
 add_library(powertrain_core STATIC
     src/core/Core_Error.c
     src/core/Crc.c
+    src/core/Json.c
     src/safety/E2E.c
     src/service/Dm.c
     src/service/Sovd.c
