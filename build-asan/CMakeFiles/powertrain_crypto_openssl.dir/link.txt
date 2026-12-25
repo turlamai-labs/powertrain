@@ -1,0 +1,2 @@
+/usr/bin/ar qc libpowertrain_crypto_openssl.a CMakeFiles/powertrain_crypto_openssl.dir/ports/crypto/Crypto_OpenSsl.c.o
+/usr/bin/ranlib libpowertrain_crypto_openssl.a

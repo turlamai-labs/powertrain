@@ -40,6 +40,7 @@ int test_phm(void);
 int test_dm(void);
 int test_net(void);
 int test_sovd(void);
+int test_json(void);
 
 #ifdef POWERTRAIN_HAVE_OPENSSL
 int test_crypto_vectors(void);

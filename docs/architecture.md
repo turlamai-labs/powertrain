@@ -106,9 +106,14 @@
 
 - `Sovd` 是对外的统一诊断入口，只做解析、路由和编码，不含传输：`Sovd_ParseHttp` 解析请求行与正文偏移，`Sovd_Handle` 把"方法 + 路径 + 正文"变成 HTTP 状态和 JSON，`Sovd_BuildHttpResponse` 拼成完整响应。TLS 与连接由 `Connectivity`（远程会话）或项目（本地 HTTPS）提供，因此同一个处理器也能直接服务 dispatch 的 `sovd-request`，远程诊断语义留在车端。
 - 资源树在 `/vehicle` 下：车辆本身、应用列表、单个应用（名称、版本、运行状态），以及每个应用的 `faults`（DTC 记录，来自 Dm/Dem）、`data`（按名称配置的数据项，读写经端口到 Sm/信号）、`configuration`、`logs`、`updates`（代理 Ucm 的状态）和 `diagnostics`（十六进制 UDS 请求经 Dm 执行）。端口里没有的回调一律 501，不在 Sovd 里编造内容。
-- JSON 由模块自带的极小编解码完成：写入端是固定缓冲上的游标，负责转义与类型输出；读取端只按键取一个值并按字面推断类型，足以覆盖 SOVD 的写请求，不引入外部 JSON 库。配置、日志、更新状态等内容由端口直接给 JSON 原文透传。
+- JSON 由 core 的 `Json` 完成，Sovd 与后续的 Connectivity、Ota 共用同一实现：写入端是固定缓冲上的游标（也可以只测长度），负责转义与类型输出；读取端按键取一个值（字符串、数字、字面量或原始嵌套对象/数组）并按字面推断类型，不引入第三方库。
 - 访问模式分只读和读写：初始化为只读，所有写操作 403 并计数；后端打开远程会话时由项目切到读写。WebSocket 帧只做编解码（服务端不掩码、客户端必须掩码），供需要推送的资源使用。
 
+
+### Json 编解码
+
+- `Json` 是 core 里的极小 JSON 库，服务层（Sovd、Connectivity、Ota）共用，不引入第三方代码：`Json_Writer` 是一个游标，`Json_Begin/Key/String/Int/Uint/Double/Bool/Raw/End` 顺序追加，`Json_Finish` 补终止符并报告是否溢出；缓冲传 NULL 时只统计长度，便于先测后写。键前的逗号由写入器按上一个字符决定，调用方不手工拼逗号。
+- 读取只有两个函数：`Json_Find` 按键取一个原始 token（字符串、数字、字面量，或按括号配平的整个对象/数组），`Json_Value` 把 token 变成类型化值（字符串解转义，含 `\uXXXX` 到 UTF-8，不支持代理对）。不做全文树解析，也不校验重复键。
 
 ## 定位
 
@@ -148,7 +153,7 @@ Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、�
 ```
 include/       所有模块的对外头文件（<Module>.h、<Module>_Types.h）
 src/
-  core/        Core：错误码；Crc：CRC 例程
+  core/        Core：错误码；Crc：CRC 例程；Json：JSON 编解码
   safety/      E2E：端到端保护
   osal/        Osal 接口；osal/posix、osal/freertos 是两个移植
   exec/        Exec（运行管理：机器状态、功能组状态）、Sched（确定性调度）
