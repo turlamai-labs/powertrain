@@ -328,94 +328,126 @@ void Json_End(Json_Writer * writer, uint8_t array)
     Json_append(writer, (array != 0U) ? "]" : "}", 1U);
 }
 
-Core_ErrorType Json_Find(const char * body, const char * key, const char ** start, uint32_t * length)
+/**
+ * @brief Finds the raw token of the first or the last member named `key`.
+ * @description A hit of the key text that is not followed by a colon is not a
+ *   member and is skipped. With `last` set the search continues after a match,
+ *   so a member nested in an earlier value is not taken instead.
+ * @param body Body text, zero terminated. Must not be NULL.
+ * @param key Key. Must not be NULL.
+ * @param[out] start Receives the first character of the token. Must not be NULL.
+ * @param[out] length Bytes of the token. Must not be NULL.
+ * @param last Nonzero to take the last member of that name.
+ * @return CORE_E_OK, CORE_E_NOT_FOUND or CORE_E_INVALID_ARG for a NULL argument.
+ */
+static Core_ErrorType Json_find(const char * body, const char * key, const char ** start,
+                                uint32_t * length, uint8_t last)
 {
-    Core_ErrorType result = CORE_E_INVALID_ARG;
+    Core_ErrorType result = CORE_E_NOT_FOUND;
+    char pattern[JSON_KEY_MAX + 3U];
+    const char * position = body;
 
-    if ((body != NULL) && (key != NULL) && (start != NULL) && (length != NULL))
+    if ((body == NULL) || (key == NULL) || (start == NULL) || (length == NULL))
     {
-        char pattern[JSON_KEY_MAX + 3U];
-        const char * position = body;
+        return CORE_E_INVALID_ARG;
+    }
 
-        *start = body;
-        *length = 0U;
-        (void)snprintf(pattern, sizeof(pattern), "\"%s\"", key);
-        result = CORE_E_NOT_FOUND;
+    *start = body;
+    *length = 0U;
+    (void)snprintf(pattern, sizeof(pattern), "\"%s\"", key);
 
-        while (result != CORE_E_OK)
+    for (;;)
+    {
+        const char * hit = strstr(position, pattern);
+
+        if (hit == NULL)
         {
-            const char * hit = strstr(position, pattern);
+            break;
+        }
 
-            if (hit == NULL)
+        position = Json_skipSpaces(hit + strlen(pattern));
+
+        if (*position != ':')
+        {
+            /* Text that looks like the key but is not a member: keep searching. */
+            position = hit + strlen(pattern);
+            continue;
+        }
+
+        position = Json_skipSpaces(position + 1);
+        *start = position;
+
+        if (*position == '"')
+        {
+            const char * end = position + 1;
+
+            while ((*end != '\0') && ((*end != '"') || (end[-1] == '\\')))
             {
-                break;
+                end++;
             }
 
-            position = Json_skipSpaces(hit + strlen(pattern));
+            *length = (uint32_t)(end - position) + 1U; /* The closing quote belongs to the token. */
+            position = end + 1;
+        }
+        else if ((*position == '{') || (*position == '['))
+        {
+            /* Nested value: take the token up to the matching bracket. */
+            const char closing = (*position == '{') ? '}' : ']';
+            const char opening = *position;
+            int depth = 1;
+            const char * end = position + 1;
 
-            if (*position == ':')
+            while ((*end != '\0') && (depth > 0))
             {
-                position = Json_skipSpaces(position + 1);
-                *start = position;
-
-                if (*position == '"')
+                if (*end == opening)
                 {
-                    const char * end = position + 1;
-
-                    while ((*end != '\0') && ((*end != '"') || (end[-1] == '\\')))
-                    {
-                        end++;
-                    }
-
-                    *length = (uint32_t)(end - position) + 1U; /* The closing quote belongs to the token. */
-                    position = end + 1;
+                    depth++;
                 }
-                else if ((*position == '{') || (*position == '['))
+                else if (*end == closing)
                 {
-                    /* Nested value: take the token up to the matching bracket. */
-                    const char closing = (*position == '{') ? '}' : ']';
-                    const char opening = *position;
-                    int depth = 1;
-                    const char * end = position + 1;
-
-                    while ((*end != '\0') && (depth > 0))
-                    {
-                        if (*end == opening)
-                        {
-                            depth++;
-                        }
-                        else if (*end == closing)
-                        {
-                            depth--;
-                        }
-
-                        end++;
-                    }
-
-                    *length = (uint32_t)(end - position);
-                    position = end;
-                }
-                else
-                {
-                    while ((*position != ',') && (*position != '}') && (*position != '\0'))
-                    {
-                        position++;
-                    }
-
-                    *length = (uint32_t)(position - *start);
+                    depth--;
                 }
 
-                while ((*length > 0U) && ((*start)[*length - 1U] == ' '))
-                {
-                    (*length)--;
-                }
-
-                result = CORE_E_OK;
+                end++;
             }
+
+            *length = (uint32_t)(end - position);
+            position = end;
+        }
+        else
+        {
+            while ((*position != ',') && (*position != '}') && (*position != '\0'))
+            {
+                position++;
+            }
+
+            *length = (uint32_t)(position - *start);
+        }
+
+        while ((*length > 0U) && ((*start)[*length - 1U] == ' '))
+        {
+            (*length)--;
+        }
+
+        result = CORE_E_OK;
+
+        if (last == 0U)
+        {
+            break;
         }
     }
 
     return result;
+}
+
+Core_ErrorType Json_Find(const char * body, const char * key, const char ** start, uint32_t * length)
+{
+    return Json_find(body, key, start, length, 0U);
+}
+
+Core_ErrorType Json_FindLast(const char * body, const char * key, const char ** start, uint32_t * length)
+{
+    return Json_find(body, key, start, length, 1U);
 }
 
 Core_ErrorType Json_Value(const char * token, uint32_t length, Json_Token * value)

@@ -197,12 +197,28 @@ void Json_End(Json_Writer * writer, uint8_t array);
 Core_ErrorType Json_Find(const char * body, const char * key, const char ** start, uint32_t * length);
 
 /**
+ * @brief Finds the raw token of the last occurrence of a key in a flat object.
+ * @description Used for the members of a message that follow its payload, so
+ *   that a member of the same name inside the payload is not taken instead.
+ * @param body Body text, zero terminated. Must not be NULL.
+ * @param key Key. Must not be NULL.
+ * @param[out] start Receives the first character of the token. Must not be NULL.
+ * @param[out] length Bytes of the token. Must not be NULL.
+ * @return CORE_E_OK or CORE_E_NOT_FOUND.
+ * @serviceId 0x1bc
+ * @reentrant Reentrant (own writer)
+ * @isr Not callable from interrupt context
+ * @srs SRS_Json_00003
+ */
+Core_ErrorType Json_FindLast(const char * body, const char * key, const char ** start, uint32_t * length);
+
+/**
  * @brief Converts a token into a value; strings are unescaped into text.
  * @param token Token text. Must not be NULL.
  * @param length Bytes of the token.
  * @param[out] value Receives the value. Must not be NULL.
  * @return CORE_E_OK, CORE_E_INVALID_ARG for an unknown literal, CORE_E_OUT_OF_RANGE for a long string.
- * @serviceId 0x1bc
+ * @serviceId 0x1bd
  * @reentrant Reentrant (own writer)
  * @isr Not callable from interrupt context
  * @srs SRS_Json_00003

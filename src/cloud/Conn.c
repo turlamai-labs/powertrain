@@ -320,19 +320,30 @@ Core_ErrorType Conn_SendEvent(Conn_Type * conn, const char * type, const char * 
 
 /**
  * @brief Removes the signature member from a copy of the message text.
- * @description The signed text is the message without the "signature" member; the
- *   copy keeps everything else byte for byte.
+ * @description The signature is the last member of a command, so the signed text
+ *   is the message without the final `"signature":"..."` member and the comma in
+ *   front of it (or the member and the comma behind it when it is the only
+ *   member). A `"signature"` member inside the payload, such as the manifest
+ *   signature of a download, stays in the signed text.
  * @param text Message text. Must not be NULL.
  * @param length Bytes of text.
  * @param copy Receives the signed text. Must hold length bytes. Must not be NULL.
  * @param copyLength Receives the bytes of the signed text. Must not be NULL.
- * @return CORE_E_OK or CORE_E_NOT_FOUND when the message has no signature.
+ * @return CORE_E_OK or CORE_E_NOT_FOUND when the last member is not a signature.
  */
 static Core_ErrorType Conn_stripSignature(const char * text, uint32_t length, char * copy,
                                          uint32_t * copyLength)
 {
     Core_ErrorType result = CORE_E_NOT_FOUND;
-    const char * hit = strstr(text, "\"signature\"");
+    const char * hit = NULL;
+    const char * found = strstr(text, "\"signature\"");
+
+    /* The top-level signature is the last one in the text. */
+    while (found != NULL)
+    {
+        hit = found;
+        found = strstr(found + strlen("\"signature\""), "\"signature\"");
+    }
 
     if (hit != NULL)
     {
@@ -359,28 +370,35 @@ static Core_ErrorType Conn_stripSignature(const char * text, uint32_t length, ch
             }
         }
 
-        /* Drop the comma in front, or the one behind when the member is last. */
-        const char * start = hit;
-        const char * end = value;
+        /* Only spaces and the closing brace may follow: the member is last. */
+        const char * tail = value;
 
-        if ((start > text) && (start[-1] == ','))
+        while (*tail == ' ')
         {
-            start--;
-        }
-        else if (*end == ',')
-        {
-            end++;
+            tail++;
         }
 
-        (void)memcpy(copy, text, (size_t)(start - text));
-        (void)memcpy(&copy[start - text], end, (size_t)((text + length) - end));
-        *copyLength = (uint32_t)((start - text) + ((text + length) - end));
-        result = CORE_E_OK;
+        if ((*tail == '}') && (tail[1] == '\0'))
+        {
+            /* Drop the comma in front of the member; the closing brace follows. */
+            const char * start = hit;
+            const char * end = tail;
+
+            if ((start > text) && (start[-1] == ','))
+            {
+                start--;
+            }
+
+            (void)memcpy(copy, text, (size_t)(start - text));
+            (void)memcpy(&copy[start - text], end, (size_t)((text + length) - end));
+            *copyLength = (uint32_t)((start - text) + ((text + length) - end));
+            result = CORE_E_OK;
+        }
     }
 
     return result;
-}
 
+}
 /**
  * @brief Handles a command: verify the signature, check the sequence, hand it over.
  * @param conn Instance. Must not be NULL.
@@ -402,8 +420,8 @@ static Core_ErrorType Conn_handleCommand(Conn_Type * conn, const char * text, ui
 
     if ((Json_Find(text, "type", &type, &typeLength) == CORE_E_OK)
         && (Json_Find(text, "payload", &payload, &payloadLength) == CORE_E_OK)
-        && (Json_Find(text, "signature", &signature, &signatureLength) == CORE_E_OK)
-        && (Json_Find(text, "sequence", &sequence, &sequenceLength) == CORE_E_OK))
+        && (Json_FindLast(text, "signature", &signature, &signatureLength) == CORE_E_OK)
+        && (Json_FindLast(text, "sequence", &sequence, &sequenceLength) == CORE_E_OK))
     {
         char signedText[CONN_RX_MAX];
         uint32_t signedLength = 0U;
