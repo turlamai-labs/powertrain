@@ -17,7 +17,7 @@
 
 - 版权人写法固定为 `Ren Ji (ren.ji)`，代码里的作者统一写 `ren.ji`。
 - 每个源文件和头文件的文件头都带标准的版权行，一字不差：
-  `@copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.`
+  `@copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.`
 - 不改写、不移植、不"参考着重写"任何第三方或前雇主的源码。需要实现同类功能时，只依据公开标准（ISO、SAE、AUTOSAR 规范、RFC 等）重新实现。
 
 ## 3. 文件头
@@ -33,7 +33,7 @@
  *   多行说明：这个文件做什么、算法或设计上的关键点、依赖关系。
  *   只在 .c 文件里要求，头文件可省略。
  * @srs SRS_Exec_00001
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

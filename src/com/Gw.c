@@ -10,7 +10,7 @@
  *   the target binding. Messages without a route stay unhandled
  *   (CORE_E_NOT_FOUND). Gw_DeInit removes the hooks.
  * @srs SRS_Gw_00003 SRS_Gw_00004
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

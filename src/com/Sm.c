@@ -10,7 +10,7 @@
  *   with SomeIp into a stack buffer and passed to the transport callback.
  * @srs SRS_Sm_00002, SRS_Sm_00003, SRS_Sm_00004, SRS_Sm_00005,
  *      SRS_Sm_00006, SRS_Sm_00007, SRS_Sm_00008, SRS_Sm_00009, SRS_Sm_00010, SRS_Sm_00011, SRS_Sm_00012
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

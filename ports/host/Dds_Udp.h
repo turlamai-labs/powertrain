@@ -6,7 +6,7 @@
  *   One UDP socket per participant on the loopback interface; the two
  *   callbacks plug into the Dds configuration (send and receive). The
  *   address of a locator is in network byte order.
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: POSIX sockets.

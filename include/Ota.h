@@ -10,7 +10,7 @@
  *   computed by Crypto and compared with the package. Installation is the
  *   project's call into Ucm. A pending final report survives a reboot
  *   through the persist and restore callbacks.
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

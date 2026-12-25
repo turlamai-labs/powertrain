@@ -9,7 +9,7 @@
  *   the index is loaded after the data is read, which the acquire and
  *   release orders of Osal guarantee on every supported platform.
  * @srs SRS_Ipc_00002, SRS_Ipc_00003, SRS_Ipc_00004, SRS_Ipc_00005
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

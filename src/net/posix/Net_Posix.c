@@ -11,7 +11,7 @@
  *   send calls carry the no-signal flag where the OS has one.
  * @srs SRS_Net_00001, SRS_Net_00002, SRS_Net_00003, SRS_Net_00004, SRS_Net_00005,
  *      SRS_Net_00006, SRS_Net_00007, SRS_Net_00008
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

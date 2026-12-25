@@ -9,7 +9,7 @@
  *   by callbacks or forwarded to the Dcm of the MCU (chassis). The server
  *   is transport independent: the project hands in UDS requests; a DoIP
  *   helper parses diagnostic messages and wraps the answer.
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

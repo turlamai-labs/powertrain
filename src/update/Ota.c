@@ -13,7 +13,7 @@
  *   persist and restore callbacks; the final report goes out once the session
  *   is connected again.
  * @srs SRS_Ota_00001, SRS_Ota_00002, SRS_Ota_00003, SRS_Ota_00004, SRS_Ota_00005, SRS_Ota_00006
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

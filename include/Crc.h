@@ -9,7 +9,7 @@
  *   computed bitwise, so no table is stored. Persistency uses the IEEE
  *   802.3 polynomial; E2E uses the SAE J1850, the 0x2F, the CCITT-FALSE and
  *   the 0xF4ACFB13 polynomials.
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

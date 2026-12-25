@@ -1,10 +1,10 @@
 # Powertrain
 
-Private, proprietary automotive SoC base software stack in C: execution management, service-oriented communication (SOME/IP and service discovery), inter-process communication, persistency, logging, diagnostics, cybersecurity (crypto, key management, secure boot, SecOC) and software update (OTA). Organized in the functional clusters and naming of the Adaptive Platform so that it can replace a commercial AP middleware module by module, without depending on an AUTOSAR tool chain. It is the companion of `chassis`, the Classic-Pattern stack for the MCUs of the same ECU.
+Open source automotive SoC base software stack in C: execution management, service-oriented communication (SOME/IP and service discovery), inter-process communication, persistency, logging, diagnostics, cybersecurity (crypto, key management, secure boot, SecOC) and software update (OTA). Organized in the functional clusters and naming of the Adaptive Platform so that it can replace a commercial AP middleware module by module, without depending on an AUTOSAR tool chain. It is the companion of `chassis`, the Classic-Pattern stack for the MCUs of the same ECU.
 
 **Status: stage 1 with most of stages 2 to 4 in place (host tests on macOS and Linux; nothing ported to a target yet).** Nothing in here is production ready yet. See `docs/roadmap.md`.
 
-This is proprietary software. All rights are reserved by Ren Ji (ren.ji). No licence is granted by access to this repository; see `LICENSE.txt`.
+Licensed under the Apache License, Version 2.0; see `LICENSE`. You may use, modify and distribute this software under the terms of that licence. It is provided without warranty of any kind.
 
 ## Layout
 
@@ -48,5 +48,5 @@ racket tools/check-headers.rkt .
 
 ## Related repositories
 
-- `chassis` (private, C): the base software stack of the MCUs (CAN, LIN, Ethernet, diagnostics, NvM, bootloader). The two stacks share the cybersecurity and update design; see `docs/architecture.md`.
-- `casting` (private, Racket): the configuration tool of `chassis`; `machining` will be its counterpart for this stack.
+- `chassis` (open source, C): the base software stack of the MCUs (CAN, LIN, Ethernet, diagnostics, NvM, bootloader). The two stacks share the cybersecurity and update design; see `docs/architecture.md`.
+- `casting` (open source, Racket): the configuration tool of `chassis`; `machining` will be its counterpart for this stack.

@@ -7,7 +7,7 @@
  *   go through pread and pwrite, flush is fsync, erase writes 0xFF. A new
  *   file is filled with 0xFF first, which is what the store expects of an
  *   erased backend.
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: POSIX file I/O.

@@ -7,7 +7,7 @@
  *   and (implicitly) a data identifier. The sender protects, the receiver
  *   checks and gets a status that tells whether the data is fresh,
  *   repeated, corrupted or out of synchronization.
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

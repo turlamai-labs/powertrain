@@ -5,7 +5,7 @@
  * @description
  *   Declarations of what Dds_Cfg.c defines. The transport callbacks and the
  *   listeners are set by the test; machining generates the rest.
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.

@@ -9,7 +9,7 @@
  *   is cut at LOG_ENTRY_MAX_LENGTH characters, so an entry never grows the
  *   stack of the caller beyond one buffer.
  * @srs SRS_Log_00002, SRS_Log_00003, SRS_Log_00004, SRS_Log_00001
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: DIR 4.9 (see docs/misra-deviations.md).

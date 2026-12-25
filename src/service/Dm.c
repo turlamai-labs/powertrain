@@ -10,7 +10,7 @@
  *   the negative response 0x7F with the code of ISO 14229. The DoIP
  *   helper checks the header of a diagnostic message and wraps the answer.
  * @srs SRS_Dm_00001, SRS_Dm_00002, SRS_Dm_00003, SRS_Dm_00004
- * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
+ * @copyright Copyright (c) 2026 Ren Ji (ren.ji). Licensed under the Apache License, Version 2.0.
  * @author ren.ji
  * @version 0.1.0
  * @misra MISRA C:2012 compliant. Deviations: none.
