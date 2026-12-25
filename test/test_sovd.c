@@ -17,6 +17,9 @@
 #include <string.h>
 
 #include "Sovd.h"
+
+/* glibc maps strstr to a _Generic inline; C99 wants the plain function. */
+#undef strstr
 #include "harness.h"
 #include "tests.h"
 
