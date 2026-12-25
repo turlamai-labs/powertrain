@@ -23,7 +23,8 @@ add_executable(powertrain_test
     test_crc.c
     test_e2e.c
     test_phm.c
-    test_dm.c)
+    test_dm.c
+    test_net.c)
 
 target_include_directories(powertrain_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/config)
 target_link_libraries(powertrain_test PRIVATE powertrain_core)
