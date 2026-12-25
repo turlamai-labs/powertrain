@@ -26,4 +26,5 @@
 - `Ucm`：更新管理——验签的软件包（头 + 清单 + 证书 + 签名，走 SecBoot 同一条验签路径），分块写入并哈希镜像、按清单校验，全部通过后激活 A/B 槽，状态经 Persistency 保存；启动正常 `Ucm_Confirm`，失败 `Ucm_Rollback`。
 - `Osal`：新增纳秒单调时钟 `Osal_ClockGetNs` 和绝对等待 `Osal_SleepUntilNs`（已过时刻立即返回，信号不打断），作为 TimeSync 和确定性调度的时钟基础；修复 Osal.h 后半部分丢失的 Doxygen 标记，头文件检查器支持 `Type *name` 形式的指针参数。
 - `TimeSync`：全局时间基准——同步时间 = 单调时钟 + 偏移 + 速率修正的漂移；样本刷新偏移并计跳变，频差以 ppb 修正且时间连续；超时无样本进入 HOLDOVER；`ToMonotonic` 把截止时刻换算到单调时钟供绝对等待，确定性调度和 TimeSync 的记录打时间戳都基于它。
+- `Sched`：确定性调度——静态调度表按偏移顺序执行，每条目用 `Osal_SleepUntilNs` 等到单调时钟上的绝对时刻，超周期起点由项目经 TimeSync 从全局时间换算；迟到和 WCET 超限只计数并报告给监控回调，不跳过、不修复；全局时间纠正后 `ReAnchor` 在下一个超周期生效。
 - 文档：架构（含与 `chassis` 的分工、信息安全的两半设计、SOVD 与 OTA 的完整链路、产品线划分）、路线（含信息安全、SOVD、更新与远程诊断阶段）、需求、agent 约定。

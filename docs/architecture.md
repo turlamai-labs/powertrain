@@ -66,6 +66,14 @@
 - 超过配置的时间没有样本进入 HOLDOVER 并计一次丢失，模型继续自由运行；状态（UNSYNC/SYNC/HOLDOVER）和计数（样本、丢失、跳变）供 SOVD 和 Phm 读取。
 
 
+### Sched 确定性调度
+
+- 三个支点：全局时间基准（TimeSync）、离线静态调度表（machining 生成：任务、能整除超周期的周期、WCET）、用户态按绝对时间触发执行。运行时不做裁决，表就是调度。
+- 执行器按偏移顺序走表：每条目用 `Osal_SleepUntilNs` 等到单调时钟上的绝对时刻再运行任务到结束，等待不累积漂移；超周期起点由项目用 `TimeSync_ToMonotonic` 把同步时间上的下一个超周期边界（加调度相位）换算到单调时钟后交给 `Sched_Start`，这样每个控制器在同一瞬间跑同一张表。
+- 监控只上报不修复：迟到量（相对表偏移）超过阈值和运行时间超过 WCET 都计数并调用监控回调（供 Phm、IdsM、SOVD 读取）；迟到的激活照常执行，不跳过。
+- 全局时间被大幅纠正时 `Sched_ReAnchor` 给出新起点，当前超周期走完后生效。实时策略（SCHED_FIFO、mlockall、核亲和性）属于项目移植层，不在库里。
+
+
 ## 定位
 
 Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、面向服务通信、存储、诊断、更新和信息安全。它对应 Adaptive AUTOSAR 的功能集群，但不依赖 AP 的工具链和 ARXML：模块按 AP 的分层和命名组织，接口保持可比对，项目通过配置工具 `machining` 生成配置代码和服务接口代码后直接编译。
@@ -106,7 +114,7 @@ include/       所有模块的对外头文件（<Module>.h、<Module>_Types.h）
 src/
   core/        Core：错误码
   osal/        Osal 接口；osal/posix、osal/freertos 是两个移植
-  exec/        Exec：运行管理（机器状态、功能组状态）
+  exec/        Exec（运行管理：机器状态、功能组状态）、Sched（确定性调度）
   com/         Sm、SomeIp、SomeIpSd、Ipc
   service/     Log、Persistency、Phm、Dm、Sovd、TimeSync
   security/    Crypto、SecOC、KeyM、SecBoot、Iam、IdsM
@@ -132,6 +140,7 @@ docs/          规范、架构、需求、路线、agent 约定
 | Persistency | Persistency | 键值存储和文件存储，掉电安全 | 不做文件系统 |
 | Log | Logging | 分级日志，stdout、文件或网络输出 | 不做日志分析 |
 | TimeSync | Time Synchronization | 基于 gPTP 的时间基，给应用一个统一时钟 | 不实现 gPTP 协议栈（用 linuxptp 或芯片 SDK） |
+| Sched | — | 确定性调度：静态调度表按绝对时间执行（超周期、WCET、迟到监控），与 CP 侧 OsScheduleTable 同一思路 | 不做运行时裁决、不做调度表设计（machining 生成）、不管 OS 实时策略 |
 | Dm | Diagnostics | SoC 侧 UDS 服务（经 DoIP），并把 MCU 的诊断转发到 chassis 的 Dcm | 不做刷写 MCU（由 Ucm 经 chassis FBL 完成） |
 | Phm | Health Monitoring | 进程健康监控、存活监督、故障反应 | 不做硬件看门狗驱动（项目移植） |
 | Crypto / KeyM | Crypto, Key Management | 对称/非对称加密、哈希、签名，密钥存储和生命周期；引擎对接芯片的安全模块（HSE、SE） | 不实现算法库（源码依赖引入） |
