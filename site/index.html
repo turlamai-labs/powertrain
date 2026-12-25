@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-kit-id="powertrain">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Powertrain — 开源车规 SoC 基础软件栈（C）</title>
+    <meta name="description" content="Powertrain 是开源的车规 SoC 基础软件栈：运行管理、SOME/IP 面向服务通信、进程间通信、存储、日志、诊断、信息安全与 OTA 更新，按 AUTOSAR Adaptive Platform 的功能集群和命名组织，C 实现。">
+    <link rel="canonical" href="https://powertrain.jrtx.site/">
+    <meta name="theme-color" content="#D97757">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Powertrain">
+    <meta property="og:title" content="Powertrain — 开源车规 SoC 基础软件栈">
+    <meta property="og:description" content="按 AUTOSAR Adaptive Platform 的功能集群和命名组织的开源 SoC 基础软件栈，C 实现，Apache-2.0。">
+    <meta property="og:url" content="https://powertrain.jrtx.site/">
+    <meta name="twitter:card" content="summary">
+
+    <script>
+        (function () {
+            var t;
+            try { t = localStorage.getItem('powertrain-theme'); } catch (e) { }
+            if (t !== 'dark' && t !== 'light') {
+                t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.dataset.theme = t;
+        })();
+    </script>
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23D97757'/%3E%3Cpath d='M13 3L5 13h5l-1 8 8-10h-5l1-8z' fill='%23fff'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="family.css">
+    <link rel="stylesheet" href="site.css">
+    <link rel="preload" href="fonts/newsreader-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="family.js" defer></script>
+</head>
+
+<body>
+    <header class="kit-nav">
+        <div class="kit-container kit-nav-inner">
+            <a class="kit-brand" href="/">
+                <svg class="kit-brand-mark" viewBox="0 0 24 24" fill="var(--kit-accent)"><rect width="24" height="24" rx="6" /></svg>
+                <span data-i18n="nav.brand">Powertrain</span>
+            </a>
+            <nav class="kit-nav-links">
+                <a href="#modules" data-i18n="nav.modules">模块</a>
+                <a href="#platforms" data-i18n="nav.platforms">运行环境</a>
+                <a href="#status" data-i18n="nav.status">当前状态</a>
+                <a href="#start" data-i18n="nav.start">开始使用</a>
+                <a href="https://github.com/turlamai-labs/powertrain" data-i18n="nav.github">GitHub</a>
+            </nav>
+            <div class="kit-nav-actions">
+                <div class="kit-lang">
+                    <button class="kit-lang-btn" type="button" aria-haspopup="true" aria-expanded="false">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.2" /><path d="M1.8 8h12.4M8 1.8c-4.6 4-4.6 8.4 0 12.4 4.6-4 4.6-8.4 0-12.4z" /></svg>
+                        <span class="kit-lang-current">简体中文</span>
+                    </button>
+                    <ul class="kit-lang-menu">
+                        <li><button type="button" data-kit-lang="zh">简体中文</button></li>
+                        <li><button type="button" data-kit-lang="en">English</button></li>
+                    </ul>
+                </div>
+                <button class="kit-icon-btn kit-theme-toggle" type="button" aria-pressed="false" aria-label="Theme">
+                    <svg class="kit-icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="4" /><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16" /></svg>
+                    <svg class="kit-icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z" /></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="kit-hero">
+            <div class="kit-container">
+                <span class="kit-eyebrow" data-i18n="hero.eyebrow">开源车规 SoC 基础软件栈 · C · Apache-2.0</span>
+                <h1><span data-i18n="hero.h1a">为同一辆车里的 SoC 准备的</span> <span class="kit-accent-word" data-i18n="hero.h1b">开源基础软件栈。</span></h1>
+                <p class="kit-lead" data-i18n="hero.lead">Powertrain 按 AUTOSAR Adaptive Platform 的功能集群和命名，用 C 实现运行管理、面向服务通信、进程间通信、存储、诊断、信息安全和软件更新。它与 MCU 侧的 Chassis 共用信息安全和更新的设计，两者通过 Bridge 相连，可以逐个模块替换商业 AP 中间件。</p>
+                <div class="kit-btn-row">
+                    <a class="kit-btn kit-btn--primary" href="https://github.com/turlamai-labs/powertrain">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 4.5L2.5 10 7 15.5M13 4.5l4.5 5.5-4.5 5.5" /></svg>
+                        <span data-i18n="hero.cta-primary">在 GitHub 查看源码</span>
+                    </a>
+                    <a class="kit-btn kit-btn--secondary" href="#start" data-i18n="hero.cta-secondary">在 Linux 上构建并测试</a>
+                </div>
+                <p class="kit-hero-meta"><span class="kit-badge" data-i18n="hero.badge">阶段 1 · 主机测试在 macOS 与 Linux 上通过 · 尚未移植到目标板</span></p>
+            </div>
+        </section>
+
+        <section class="kit-section kit-section--tight" aria-labelledby="story-title">
+            <div class="kit-container kit-story">
+                <div>
+                    <h2 class="kit-h2" id="story-title" data-i18n="story.title">CMake 加一个 C99 编译器，在 Linux 主机上跑完全部测试。</h2>
+                    <p class="kit-lead" data-i18n="story.lead">测试在主机的 POSIX 移植上运行，不依赖目标板。MCU 侧的链路用 UDP 参考传输模拟，可以在一台电脑上验证两套栈的配合。</p>
+                    <dl class="kit-facts">
+                        <dt data-i18n="story.fact.standard">标准</dt>
+                        <dd>C99 · POSIX pthreads</dd>
+                        <dt data-i18n="story.fact.os">操作系统</dt>
+                        <dd data-i18n="story.fact.os.v">Linux / QNX（POSIX）；FreeRTOS 移植待补</dd>
+                        <dt data-i18n="story.fact.license">许可</dt>
+                        <dd>Apache-2.0</dd>
+                        <dt data-i18n="story.fact.network">网络栈</dt>
+                        <dd data-i18n="story.fact.network.v">lwIP 作为源码依赖</dd>
+                    </dl>
+                </div>
+                <figure class="kit-showcase">
+                    <div class="kit-showcase-media kit-term">
+                        <pre><code>git clone https://github.com/turlamai-labs/powertrain.git
+cd powertrain
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure</code></pre>
+                    </div>
+                    <figcaption data-i18n="story.caption">构建并运行主机测试的命令。</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="kit-section" id="modules">
+            <div class="kit-container">
+                <span class="kit-kicker" data-i18n="modules.kicker">模块</span>
+                <h2 class="kit-h2" data-i18n="modules.title">从运行管理到 OTA，按功能集群分层。</h2>
+                <p class="kit-lead" data-i18n="modules.lead">依赖只指向下方。应用按项目编写，服务的代理和骨架由配置工具生成；上层的模块不直接碰操作系统，而是通过 Osal。</p>
+                <div class="kit-grid kit-grid--2" style="margin-top: 44px;">
+                    <div class="kit-card">
+                        <span class="kit-card-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h12v12H4zM4 9h12M9 9v7" /></svg></span>
+                        <h3 data-i18n="modules.m1.title">运行与调度</h3>
+                        <p data-i18n="modules.m1.body">Exec 机器状态与功能组状态、Sched 调度、Osal 接口及其 POSIX 移植，以及 Core 错误码和 Crc。</p>
+                    </div>
+                    <div class="kit-card">
+                        <span class="kit-card-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="10" r="2.5" /><circle cx="15" cy="5" r="2.5" /><circle cx="15" cy="15" r="2.5" /><path d="M7.3 9l5.4-3M7.3 11l5.4 3" /></svg></span>
+                        <h3 data-i18n="modules.m2.title">通信</h3>
+                        <p data-i18n="modules.m2.body">SomeIp 与 SomeIpSd 服务发现、Ipc、Dds、Sm 会话处理、Net 网络抽象，以及与 MCU 侧 Chassis 相连的 Bridge。</p>
+                    </div>
+                    <div class="kit-card">
+                        <span class="kit-card-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3l7 3.5v4c0 4-3 6.2-7 7-4-.8-7-3-7-7v-4L10 3z" /></svg></span>
+                        <h3 data-i18n="modules.m3.title">信息安全与更新</h3>
+                        <p data-i18n="modules.m3.body">Crypto、KeyM、SecOC、SecBoot、Iam、IdsM，以及负责软件更新的 Ucm（OTA 客户端），和 Chassis 共用同一套信任链设计。</p>
+                    </div>
+                    <div class="kit-card">
+                        <span class="kit-card-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h12M4 10h12M4 15h8" /></svg></span>
+                        <h3 data-i18n="modules.m4.title">服务</h3>
+                        <p data-i18n="modules.m4.body">Persistency 持久化存储、Log 日志、Dm 诊断、Phm 健康管理、TimeSync 时间同步、E2E 保护，以及 SOVD 和远程诊断会话。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="kit-section kit-section--alt" id="platforms">
+            <div class="kit-container">
+                <span class="kit-kicker" data-i18n="platforms.kicker">运行环境</span>
+                <h2 class="kit-h2" data-i18n="platforms.title">先在 Linux 上跑通，再移到目标系统。</h2>
+                <p class="kit-lead" data-i18n="platforms.lead">Osal 把操作系统的差异收在一个接口后面。目前有 POSIX 移植，覆盖 Linux 和 QNX；面向 AM261x 的 FreeRTOS 移植在路线里。</p>
+                <div class="kit-platforms" style="margin-top: 36px;">
+                    <span class="kit-platform-chip">Linux</span>
+                    <span class="kit-platform-chip">QNX</span>
+                    <span class="kit-platform-chip" data-i18n="platforms.freertos">FreeRTOS（待补）</span>
+                    <span class="kit-platform-chip">lwIP</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="kit-section" id="status">
+            <div class="kit-container">
+                <span class="kit-kicker" data-i18n="status.kicker">当前状态</span>
+                <h2 class="kit-h2" data-i18n="status.title">模块已逐个落地，量产工作还在前面。</h2>
+                <p class="kit-lead" data-i18n="status.lead">阶段 2 到 4 的大部分已经就位，具体进度在路线里逐项列出。配套的配置工具 machining（Racket）将读取一份文本配置，生成各模块的配置文件和服务代理。</p>
+                <p class="kit-text-3" style="margin-top: 28px;"><a href="https://github.com/turlamai-labs/powertrain/blob/main/docs/roadmap.md" data-i18n="status.link">查看完整路线 →</a></p>
+            </div>
+        </section>
+
+        <section class="kit-section kit-section--alt" id="start">
+            <div class="kit-container">
+                <span class="kit-kicker" data-i18n="start.kicker">开始使用</span>
+                <h2 class="kit-h2" data-i18n="start.title">三步上手。</h2>
+                <div class="kit-steps" style="margin-top: 44px;">
+                    <div class="kit-step">
+                        <h3 data-i18n="start.s1.title">克隆并构建</h3>
+                        <p data-i18n="start.s1.body">需要 CMake 3.20 或更高版本、带 pthreads 的 C99 编译器，以及 Racket（只用于注释检查）。克隆仓库后用 CMake 构建，再运行 ctest。</p>
+                    </div>
+                    <div class="kit-step">
+                        <h3 data-i18n="start.s2.title">读架构与需求</h3>
+                        <p data-i18n="start.s2.body">从 docs/architecture.md 了解功能集群和依赖方向，docs 里还有需求和路线。</p>
+                    </div>
+                    <div class="kit-step">
+                        <h3 data-i18n="start.s3.title">接到你的硬件</h3>
+                        <p data-i18n="start.s3.body">按 Osal 接口实现你的操作系统移植，替换主机参考端口，再逐个模块替换现有中间件。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="kit-footer">
+        <div class="kit-container">
+            <div class="kit-footer-grid">
+                <div>
+                    <a class="kit-brand" href="/">
+                        <svg class="kit-brand-mark" viewBox="0 0 24 24" fill="var(--kit-accent)"><rect width="24" height="24" rx="6" /></svg>
+                        <span data-i18n="nav.brand">Powertrain</span>
+                    </a>
+                    <p class="kit-footer-tagline" data-i18n="footer.tagline">开源车规 SoC 基础软件栈，与 Chassis 配套。</p>
+                </div>
+                <div>
+                    <h4 data-i18n="footer.product">产品</h4>
+                    <ul>
+                        <li><a href="#modules" data-i18n="nav.modules">模块</a></li>
+                        <li><a href="#status" data-i18n="nav.status">当前状态</a></li>
+                        <li><a href="https://github.com/turlamai-labs/powertrain/blob/main/docs/roadmap.md" data-i18n="footer.roadmap">路线</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 data-i18n="footer.family">家族</h4>
+                    <ul>
+                        <li><a href="https://jrtx.site/" data-i18n="footer.portal">全部产品</a></li>
+                        <li><a href="https://github.com/turlamai-labs/chassis">Chassis</a></li>
+                        <li><a href="https://github.com/turlamai-labs/dispatch">dispatch</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 data-i18n="footer.legal">条款</h4>
+                    <ul>
+                        <li><a href="https://github.com/turlamai-labs/powertrain/blob/main/LICENSE" data-i18n="footer.license">许可协议</a></li>
+                        <li><a href="https://github.com/turlamai-labs/powertrain" data-i18n="nav.github">GitHub</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="kit-footer-bottom">
+                <span data-i18n="footer.copyright">© 2026 TurLamAI · 图兰智</span>
+                <span class="kit-mono">site-kit v1.2.0</span>
+            </div>
+        </div>
+    </footer>
+
+    <script type="application/json" id="kit-i18n">{
+  "zh": {
+    "nav.brand": "Powertrain",
+    "nav.modules": "模块",
+    "nav.platforms": "运行环境",
+    "nav.status": "当前状态",
+    "nav.start": "开始使用",
+    "nav.github": "GitHub",
+    "hero.eyebrow": "开源车规 SoC 基础软件栈 · C · Apache-2.0",
+    "hero.h1a": "为同一辆车里的 SoC 准备的",
+    "hero.h1b": "开源基础软件栈。",
+    "hero.lead": "Powertrain 按 AUTOSAR Adaptive Platform 的功能集群和命名，用 C 实现运行管理、面向服务通信、进程间通信、存储、诊断、信息安全和软件更新。它与 MCU 侧的 Chassis 共用信息安全和更新的设计，两者通过 Bridge 相连，可以逐个模块替换商业 AP 中间件。",
+    "hero.cta-primary": "在 GitHub 查看源码",
+    "hero.cta-secondary": "在 Linux 上构建并测试",
+    "hero.badge": "阶段 1 · 主机测试在 macOS 与 Linux 上通过 · 尚未移植到目标板",
+    "story.title": "CMake 加一个 C99 编译器，在 Linux 主机上跑完全部测试。",
+    "story.lead": "测试在主机的 POSIX 移植上运行，不依赖目标板。MCU 侧的链路用 UDP 参考传输模拟，可以在一台电脑上验证两套栈的配合。",
+    "story.caption": "构建并运行主机测试的命令。",
+    "story.fact.standard": "标准",
+    "story.fact.os": "操作系统",
+    "story.fact.os.v": "Linux / QNX（POSIX）；FreeRTOS 移植待补",
+    "story.fact.license": "许可",
+    "story.fact.network": "网络栈",
+    "story.fact.network.v": "lwIP 作为源码依赖",
+    "modules.kicker": "模块",
+    "modules.title": "从运行管理到 OTA，按功能集群分层。",
+    "modules.lead": "依赖只指向下方。应用按项目编写，服务的代理和骨架由配置工具生成；上层的模块不直接碰操作系统，而是通过 Osal。",
+    "modules.m1.title": "运行与调度",
+    "modules.m1.body": "Exec 机器状态与功能组状态、Sched 调度、Osal 接口及其 POSIX 移植，以及 Core 错误码和 Crc。",
+    "modules.m2.title": "通信",
+    "modules.m2.body": "SomeIp 与 SomeIpSd 服务发现、Ipc、Dds、Sm 会话处理、Net 网络抽象，以及与 MCU 侧 Chassis 相连的 Bridge。",
+    "modules.m3.title": "信息安全与更新",
+    "modules.m3.body": "Crypto、KeyM、SecOC、SecBoot、Iam、IdsM，以及负责软件更新的 Ucm（OTA 客户端），和 Chassis 共用同一套信任链设计。",
+    "modules.m4.title": "服务",
+    "modules.m4.body": "Persistency 持久化存储、Log 日志、Dm 诊断、Phm 健康管理、TimeSync 时间同步、E2E 保护，以及 SOVD 和远程诊断会话。",
+    "platforms.kicker": "运行环境",
+    "platforms.title": "先在 Linux 上跑通，再移到目标系统。",
+    "platforms.lead": "Osal 把操作系统的差异收在一个接口后面。目前有 POSIX 移植，覆盖 Linux 和 QNX；面向 AM261x 的 FreeRTOS 移植在路线里。",
+    "platforms.freertos": "FreeRTOS（待补）",
+    "status.kicker": "当前状态",
+    "status.title": "大部分模块已就位，目标板移植还在前面。",
+    "status.lead": "阶段 2 到 4 的大部分已经就位，具体进度在路线里逐项列出。配套的配置工具 machining（Racket）将读取一份文本配置，生成各模块的配置文件和服务代理。",
+    "status.link": "查看完整路线 →",
+    "start.kicker": "开始使用",
+    "start.title": "三步上手。",
+    "start.s1.title": "克隆并构建",
+    "start.s1.body": "需要 CMake 3.20 或更高版本、带 pthreads 的 C99 编译器，以及 Racket（只用于注释检查）。克隆仓库后用 CMake 构建，再运行 ctest。",
+    "start.s2.title": "读架构与需求",
+    "start.s2.body": "从 docs/architecture.md 了解功能集群和依赖方向，docs 里还有需求和路线。",
+    "start.s3.title": "接到你的硬件",
+    "start.s3.body": "按 Osal 接口实现你的操作系统移植，替换主机参考端口，再逐个模块替换现有中间件。",
+    "footer.tagline": "开源车规 SoC 基础软件栈，与 Chassis 配套。",
+    "footer.product": "产品",
+    "footer.family": "家族",
+    "footer.legal": "条款",
+    "footer.roadmap": "路线",
+    "footer.portal": "全部产品",
+    "footer.license": "许可协议",
+    "footer.copyright": "© 2026 TurLamAI · 图兰智"
+  },
+  "en": {
+    "nav.brand": "Powertrain",
+    "nav.modules": "Modules",
+    "nav.platforms": "Runtime",
+    "nav.status": "Status",
+    "nav.start": "Get started",
+    "nav.github": "GitHub",
+    "hero.eyebrow": "Open source automotive SoC base software stack · C · Apache-2.0",
+    "hero.h1a": "The open source base software stack",
+    "hero.h1b": "for the SoC of the same vehicle.",
+    "hero.lead": "Powertrain implements execution management, service-oriented communication, inter-process communication, persistency, diagnostics, cybersecurity and software update in C, organized by the functional clusters and names of the AUTOSAR Adaptive Platform. It shares the cybersecurity and update design with Chassis on the MCU side, the two are connected by Bridge, and it can replace a commercial AP middleware module by module.",
+    "hero.cta-primary": "Read the source on GitHub",
+    "hero.cta-secondary": "Build and test on Linux",
+    "hero.badge": "Stage 1 · host tests pass on macOS and Linux · nothing ported to a target yet",
+    "story.title": "CMake and a C99 compiler run every test on a Linux host.",
+    "story.lead": "The tests run on the POSIX port of the host and need no target board. The link to the MCU side is simulated by the UDP reference transport, so one computer can verify how the two stacks work together.",
+    "story.caption": "The commands that build the stack and run the host tests.",
+    "story.fact.standard": "Standard",
+    "story.fact.os": "Operating systems",
+    "story.fact.os.v": "Linux and QNX (POSIX); the FreeRTOS port to come",
+    "story.fact.license": "Licence",
+    "story.fact.network": "Network stack",
+    "story.fact.network.v": "lwIP as a source dependency",
+    "modules.kicker": "Modules",
+    "modules.title": "From execution management to OTA, layered by functional cluster.",
+    "modules.lead": "Dependencies point downwards only. Applications are written per project, service proxies and skeletons are generated by the configuration tool, and the upper layers reach the operating system only through Osal.",
+    "modules.m1.title": "Execution and scheduling",
+    "modules.m1.body": "Machine and function group states of Exec, scheduling, the Osal interface with its POSIX port, and the Core error codes and Crc.",
+    "modules.m2.title": "Communication",
+    "modules.m2.body": "SomeIp and SomeIpSd service discovery, Ipc, Dds, Sm session handling, the Net abstraction, and the Bridge link to Chassis on the MCU.",
+    "modules.m3.title": "Cybersecurity and update",
+    "modules.m3.body": "Crypto, KeyM, SecOC, SecBoot, Iam and IdsM, plus Ucm, the OTA client, sharing one chain of trust design with Chassis.",
+    "modules.m4.title": "Services",
+    "modules.m4.body": "Persistency, Log, Dm diagnostics, Phm health management, TimeSync, E2E protection, and SOVD and remote diagnostic sessions.",
+    "platforms.kicker": "Runtime",
+    "platforms.title": "Run it on Linux first, then move it to the target system.",
+    "platforms.lead": "Osal keeps the differences of the operating system behind one interface. The POSIX port covers Linux and QNX today; the FreeRTOS port for the AM261x is on the roadmap.",
+    "platforms.freertos": "FreeRTOS (to come)",
+    "status.kicker": "Status",
+    "status.title": "Most modules are in place; the target port lies ahead.",
+    "status.lead": "Most of stages 2 to 4 are in place; the roadmap lists the progress item by item. The companion configuration tool machining (Racket) will read one textual configuration and generate the configuration files and service proxies of every module.",
+    "status.link": "See the full roadmap →",
+    "start.kicker": "Get started",
+    "start.title": "Up and running in three steps.",
+    "start.s1.title": "Clone and build",
+    "start.s1.body": "You need CMake 3.20 or later, a C99 compiler with pthreads, and Racket (for the comment checker only). Clone the repository, build it with CMake and run ctest.",
+    "start.s2.title": "Read the architecture and the requirements",
+    "start.s2.body": "Start with docs/architecture.md for the functional clusters and the dependency direction; docs also holds the requirements and the roadmap.",
+    "start.s3.title": "Connect your hardware",
+    "start.s3.body": "Implement your OS port against the Osal interface in place of the host reference port, then replace your current middleware module by module.",
+    "footer.tagline": "The open source automotive SoC base software stack, companion of Chassis.",
+    "footer.product": "Product",
+    "footer.family": "Family",
+    "footer.legal": "Legal",
+    "footer.roadmap": "Roadmap",
+    "footer.portal": "All products",
+    "footer.license": "Licence",
+    "footer.copyright": "© 2026 TurLamAI"
+  }
+}</script>
+</body>
+
+</html>
