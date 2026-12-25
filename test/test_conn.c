@@ -15,6 +15,9 @@
 #include "harness.h"
 #include "tests.h"
 
+/* glibc maps this to a _Generic inline; C99 wants the plain function. */
+#undef strstr
+
 static char txLog[4096];
 static char rxQueue[4096];
 static uint32_t rxOffset;
