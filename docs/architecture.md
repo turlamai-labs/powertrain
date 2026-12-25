@@ -104,7 +104,7 @@
 
 ### Sovd 车辆诊断服务（ISO 17978）
 
-- `Sovd` 是对外的统一诊断入口，只做解析、路由和编码，不含传输：`Sovd_ParseHttp` 解析请求行与正文偏移，`Sovd_Handle` 把"方法 + 路径 + 正文"变成 HTTP 状态和 JSON，`Sovd_BuildHttpResponse` 拼成完整响应。TLS 与连接由 `Connectivity`（远程会话）或项目（本地 HTTPS）提供，因此同一个处理器也能直接服务 dispatch 的 `sovd-request`，远程诊断语义留在车端。
+- `Sovd` 是对外的统一诊断入口，只做解析、路由和编码，不含传输：`Sovd_ParseHttp` 解析请求行与正文偏移，`Sovd_Handle` 把"方法 + 路径 + 正文"变成 HTTP 状态和 JSON，`Sovd_BuildHttpResponse` 拼成完整响应。TLS 与连接由 `Connectivity`（远程会话）或项目（本地 HTTPS）提供，远程会话（dispatch 的 `sovd-request`）由 `Rdiag` 调同一个处理器完成，远程诊断语义留在车端。
 - 资源树在 `/vehicle` 下：车辆本身、应用列表、单个应用（名称、版本、运行状态），以及每个应用的 `faults`（DTC 记录，来自 Dm/Dem）、`data`（按名称配置的数据项，读写经端口到 Sm/信号）、`configuration`、`logs`、`updates`（代理 Ucm 的状态）和 `diagnostics`（十六进制 UDS 请求经 Dm 执行）。端口里没有的回调一律 501，不在 Sovd 里编造内容。
 - JSON 由 core 的 `Json` 完成，Sovd 与后续的 Connectivity、Ota 共用同一实现：写入端是固定缓冲上的游标（也可以只测长度），负责转义与类型输出；读取端按键取一个值（字符串、数字、字面量或原始嵌套对象/数组）并按字面推断类型，不引入第三方库。
 - 访问模式分只读和读写：初始化为只读，所有写操作 403 并计数；后端打开远程会话时由项目切到读写。WebSocket 帧只做编解码（服务端不掩码、客户端必须掩码），供需要推送的资源使用。
@@ -128,6 +128,15 @@
 - 需要重启的安装把 assignment 交给端口 `persist` 持久化，重启后 `Ota_Init` 通过 `restore` 取回，等会话连上立即补发 `confirmed` 的最终报告，后端据此关闭任务；`confirm` 指令是后端主动关闭任务的另一条路。
 - 事件都走 `Conn`，而 `Conn` 一次只挂一条待确认事件，所以 Ota 内部只保留一条待发事件，主函数在 ack 到达后补发。安装、下载与安装之间的存储分区切换由端口 `install` 负责，栈内不做 A/B 分区管理。
 - 刷写 MCU 侧 ECU 由端口 `install` 调 `Ucm`/`Dm` 完成，Ota 只看整体结果。
+
+### Rdiag 远程诊断会话
+
+- `Rdiag` 是 dispatch 契约第 4 节的车端：`open-session` 记下会话标识、模式和资源前缀并回 `session-opened`，`sovd-request` 把请求交给项目的 `Sovd` 处理并用 `sovd-response` 回状态码和正文，`close-session` 解绑并回 `session-closed`。指令从 `Conn` 的 command 回调进入，与 `Ota` 并列（`Ota` 对这些类型返回 NOT_SUPPORTED，由项目的路由交给 `Rdiag`）。
+- 授权在车端再做一次：路径必须落在会话的资源前缀下（按段匹配，`/vehicle/app` 不覆盖 `/vehicle/apps`），只读会话只接受 GET，否则 403；读写会话只在配置 `allowReadWrite` 打开时接受，否则立即回带 detail 的 `session-closed`。查询串不参与匹配，`Sovd` 也不解释它。
+- 请求执行时临时把 `Sovd` 切到会话的模式，结束后恢复，所以本地 HTTPS 服务器的只读/读写状态不受远程会话影响。每条已回答的请求经端口 `audit` 交给项目记录；车端本身不保存请求和回答，记录在后端。
+- `Conn` 一次只挂一条待确认事件，`Rdiag` 用一条小队列（`RDIAG_QUEUE_MAX`）缓存待发的回答和会话事件，主函数在 ack 到达后补发；放不进通道行的回答换成简短的 500 回答，不让请求悬空。
+- 未知会话的指令不做任何事并返回 OK：车辆离线期间会话可能已在后端关闭。
+
 
 ## 定位
 
