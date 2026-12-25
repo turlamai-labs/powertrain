@@ -156,10 +156,24 @@ CMakeFiles/powertrain_core.dir/src/service/Sovd.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/powertrain_core.dir/src/service/Sovd.c.s"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/service/Sovd.c -o CMakeFiles/powertrain_core.dir/src/service/Sovd.c.s
 
+CMakeFiles/powertrain_core.dir/src/service/Conn.c.o: CMakeFiles/powertrain_core.dir/flags.make
+CMakeFiles/powertrain_core.dir/src/service/Conn.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/service/Conn.c
+CMakeFiles/powertrain_core.dir/src/service/Conn.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building C object CMakeFiles/powertrain_core.dir/src/service/Conn.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/service/Conn.c.o -MF CMakeFiles/powertrain_core.dir/src/service/Conn.c.o.d -o CMakeFiles/powertrain_core.dir/src/service/Conn.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/service/Conn.c
+
+CMakeFiles/powertrain_core.dir/src/service/Conn.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/powertrain_core.dir/src/service/Conn.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/service/Conn.c > CMakeFiles/powertrain_core.dir/src/service/Conn.c.i
+
+CMakeFiles/powertrain_core.dir/src/service/Conn.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/powertrain_core.dir/src/service/Conn.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/service/Conn.c -o CMakeFiles/powertrain_core.dir/src/service/Conn.c.s
+
 CMakeFiles/powertrain_core.dir/src/exec/Exec.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/exec/Exec.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/exec/Exec.c
 CMakeFiles/powertrain_core.dir/src/exec/Exec.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building C object CMakeFiles/powertrain_core.dir/src/exec/Exec.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building C object CMakeFiles/powertrain_core.dir/src/exec/Exec.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/exec/Exec.c.o -MF CMakeFiles/powertrain_core.dir/src/exec/Exec.c.o.d -o CMakeFiles/powertrain_core.dir/src/exec/Exec.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/exec/Exec.c
 
 CMakeFiles/powertrain_core.dir/src/exec/Exec.c.i: cmake_force
@@ -173,7 +187,7 @@ CMakeFiles/powertrain_core.dir/src/exec/Exec.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/time/TimeSync.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/time/TimeSync.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/time/TimeSync.c
 CMakeFiles/powertrain_core.dir/src/time/TimeSync.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building C object CMakeFiles/powertrain_core.dir/src/time/TimeSync.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building C object CMakeFiles/powertrain_core.dir/src/time/TimeSync.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/time/TimeSync.c.o -MF CMakeFiles/powertrain_core.dir/src/time/TimeSync.c.o.d -o CMakeFiles/powertrain_core.dir/src/time/TimeSync.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/time/TimeSync.c
 
 CMakeFiles/powertrain_core.dir/src/time/TimeSync.c.i: cmake_force
@@ -187,7 +201,7 @@ CMakeFiles/powertrain_core.dir/src/time/TimeSync.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/exec/Sched.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/exec/Sched.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/exec/Sched.c
 CMakeFiles/powertrain_core.dir/src/exec/Sched.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building C object CMakeFiles/powertrain_core.dir/src/exec/Sched.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building C object CMakeFiles/powertrain_core.dir/src/exec/Sched.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/exec/Sched.c.o -MF CMakeFiles/powertrain_core.dir/src/exec/Sched.c.o.d -o CMakeFiles/powertrain_core.dir/src/exec/Sched.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/exec/Sched.c
 
 CMakeFiles/powertrain_core.dir/src/exec/Sched.c.i: cmake_force
@@ -201,7 +215,7 @@ CMakeFiles/powertrain_core.dir/src/exec/Sched.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/service/Log.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/service/Log.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/service/Log.c
 CMakeFiles/powertrain_core.dir/src/service/Log.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building C object CMakeFiles/powertrain_core.dir/src/service/Log.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building C object CMakeFiles/powertrain_core.dir/src/service/Log.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/service/Log.c.o -MF CMakeFiles/powertrain_core.dir/src/service/Log.c.o.d -o CMakeFiles/powertrain_core.dir/src/service/Log.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/service/Log.c
 
 CMakeFiles/powertrain_core.dir/src/service/Log.c.i: cmake_force
@@ -215,7 +229,7 @@ CMakeFiles/powertrain_core.dir/src/service/Log.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/com/Ipc.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/com/Ipc.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/com/Ipc.c
 CMakeFiles/powertrain_core.dir/src/com/Ipc.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building C object CMakeFiles/powertrain_core.dir/src/com/Ipc.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building C object CMakeFiles/powertrain_core.dir/src/com/Ipc.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/com/Ipc.c.o -MF CMakeFiles/powertrain_core.dir/src/com/Ipc.c.o.d -o CMakeFiles/powertrain_core.dir/src/com/Ipc.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/com/Ipc.c
 
 CMakeFiles/powertrain_core.dir/src/com/Ipc.c.i: cmake_force
@@ -229,7 +243,7 @@ CMakeFiles/powertrain_core.dir/src/com/Ipc.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/com/SomeIp.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/com/SomeIp.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/com/SomeIp.c
 CMakeFiles/powertrain_core.dir/src/com/SomeIp.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building C object CMakeFiles/powertrain_core.dir/src/com/SomeIp.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building C object CMakeFiles/powertrain_core.dir/src/com/SomeIp.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/com/SomeIp.c.o -MF CMakeFiles/powertrain_core.dir/src/com/SomeIp.c.o.d -o CMakeFiles/powertrain_core.dir/src/com/SomeIp.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/com/SomeIp.c
 
 CMakeFiles/powertrain_core.dir/src/com/SomeIp.c.i: cmake_force
@@ -243,7 +257,7 @@ CMakeFiles/powertrain_core.dir/src/com/SomeIp.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/com/Sm.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/com/Sm.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/com/Sm.c
 CMakeFiles/powertrain_core.dir/src/com/Sm.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building C object CMakeFiles/powertrain_core.dir/src/com/Sm.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building C object CMakeFiles/powertrain_core.dir/src/com/Sm.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/com/Sm.c.o -MF CMakeFiles/powertrain_core.dir/src/com/Sm.c.o.d -o CMakeFiles/powertrain_core.dir/src/com/Sm.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/com/Sm.c
 
 CMakeFiles/powertrain_core.dir/src/com/Sm.c.i: cmake_force
@@ -257,7 +271,7 @@ CMakeFiles/powertrain_core.dir/src/com/Sm.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/com/SomeIpSd.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/com/SomeIpSd.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/com/SomeIpSd.c
 CMakeFiles/powertrain_core.dir/src/com/SomeIpSd.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building C object CMakeFiles/powertrain_core.dir/src/com/SomeIpSd.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building C object CMakeFiles/powertrain_core.dir/src/com/SomeIpSd.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/com/SomeIpSd.c.o -MF CMakeFiles/powertrain_core.dir/src/com/SomeIpSd.c.o.d -o CMakeFiles/powertrain_core.dir/src/com/SomeIpSd.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/com/SomeIpSd.c
 
 CMakeFiles/powertrain_core.dir/src/com/SomeIpSd.c.i: cmake_force
@@ -271,7 +285,7 @@ CMakeFiles/powertrain_core.dir/src/com/SomeIpSd.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/security/Crypto.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/security/Crypto.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/security/Crypto.c
 CMakeFiles/powertrain_core.dir/src/security/Crypto.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building C object CMakeFiles/powertrain_core.dir/src/security/Crypto.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building C object CMakeFiles/powertrain_core.dir/src/security/Crypto.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/security/Crypto.c.o -MF CMakeFiles/powertrain_core.dir/src/security/Crypto.c.o.d -o CMakeFiles/powertrain_core.dir/src/security/Crypto.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/security/Crypto.c
 
 CMakeFiles/powertrain_core.dir/src/security/Crypto.c.i: cmake_force
@@ -285,7 +299,7 @@ CMakeFiles/powertrain_core.dir/src/security/Crypto.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/security/SecOC.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/security/SecOC.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/security/SecOC.c
 CMakeFiles/powertrain_core.dir/src/security/SecOC.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building C object CMakeFiles/powertrain_core.dir/src/security/SecOC.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building C object CMakeFiles/powertrain_core.dir/src/security/SecOC.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/security/SecOC.c.o -MF CMakeFiles/powertrain_core.dir/src/security/SecOC.c.o.d -o CMakeFiles/powertrain_core.dir/src/security/SecOC.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/security/SecOC.c
 
 CMakeFiles/powertrain_core.dir/src/security/SecOC.c.i: cmake_force
@@ -299,7 +313,7 @@ CMakeFiles/powertrain_core.dir/src/security/SecOC.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/security/KeyM.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/security/KeyM.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/security/KeyM.c
 CMakeFiles/powertrain_core.dir/src/security/KeyM.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building C object CMakeFiles/powertrain_core.dir/src/security/KeyM.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building C object CMakeFiles/powertrain_core.dir/src/security/KeyM.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/security/KeyM.c.o -MF CMakeFiles/powertrain_core.dir/src/security/KeyM.c.o.d -o CMakeFiles/powertrain_core.dir/src/security/KeyM.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/security/KeyM.c
 
 CMakeFiles/powertrain_core.dir/src/security/KeyM.c.i: cmake_force
@@ -313,7 +327,7 @@ CMakeFiles/powertrain_core.dir/src/security/KeyM.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/security/SecBoot.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/security/SecBoot.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/security/SecBoot.c
 CMakeFiles/powertrain_core.dir/src/security/SecBoot.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building C object CMakeFiles/powertrain_core.dir/src/security/SecBoot.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building C object CMakeFiles/powertrain_core.dir/src/security/SecBoot.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/security/SecBoot.c.o -MF CMakeFiles/powertrain_core.dir/src/security/SecBoot.c.o.d -o CMakeFiles/powertrain_core.dir/src/security/SecBoot.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/security/SecBoot.c
 
 CMakeFiles/powertrain_core.dir/src/security/SecBoot.c.i: cmake_force
@@ -327,7 +341,7 @@ CMakeFiles/powertrain_core.dir/src/security/SecBoot.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/security/IdsM.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/security/IdsM.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/security/IdsM.c
 CMakeFiles/powertrain_core.dir/src/security/IdsM.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building C object CMakeFiles/powertrain_core.dir/src/security/IdsM.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building C object CMakeFiles/powertrain_core.dir/src/security/IdsM.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/security/IdsM.c.o -MF CMakeFiles/powertrain_core.dir/src/security/IdsM.c.o.d -o CMakeFiles/powertrain_core.dir/src/security/IdsM.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/security/IdsM.c
 
 CMakeFiles/powertrain_core.dir/src/security/IdsM.c.i: cmake_force
@@ -341,7 +355,7 @@ CMakeFiles/powertrain_core.dir/src/security/IdsM.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/security/Iam.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/security/Iam.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/security/Iam.c
 CMakeFiles/powertrain_core.dir/src/security/Iam.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building C object CMakeFiles/powertrain_core.dir/src/security/Iam.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building C object CMakeFiles/powertrain_core.dir/src/security/Iam.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/security/Iam.c.o -MF CMakeFiles/powertrain_core.dir/src/security/Iam.c.o.d -o CMakeFiles/powertrain_core.dir/src/security/Iam.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/security/Iam.c
 
 CMakeFiles/powertrain_core.dir/src/security/Iam.c.i: cmake_force
@@ -355,7 +369,7 @@ CMakeFiles/powertrain_core.dir/src/security/Iam.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/service/Persistency.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/service/Persistency.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/service/Persistency.c
 CMakeFiles/powertrain_core.dir/src/service/Persistency.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building C object CMakeFiles/powertrain_core.dir/src/service/Persistency.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Building C object CMakeFiles/powertrain_core.dir/src/service/Persistency.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/service/Persistency.c.o -MF CMakeFiles/powertrain_core.dir/src/service/Persistency.c.o.d -o CMakeFiles/powertrain_core.dir/src/service/Persistency.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/service/Persistency.c
 
 CMakeFiles/powertrain_core.dir/src/service/Persistency.c.i: cmake_force
@@ -369,7 +383,7 @@ CMakeFiles/powertrain_core.dir/src/service/Persistency.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/service/Phm.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/service/Phm.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/service/Phm.c
 CMakeFiles/powertrain_core.dir/src/service/Phm.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Building C object CMakeFiles/powertrain_core.dir/src/service/Phm.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_23) "Building C object CMakeFiles/powertrain_core.dir/src/service/Phm.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/service/Phm.c.o -MF CMakeFiles/powertrain_core.dir/src/service/Phm.c.o.d -o CMakeFiles/powertrain_core.dir/src/service/Phm.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/service/Phm.c
 
 CMakeFiles/powertrain_core.dir/src/service/Phm.c.i: cmake_force
@@ -383,7 +397,7 @@ CMakeFiles/powertrain_core.dir/src/service/Phm.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/update/Ucm.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/update/Ucm.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/update/Ucm.c
 CMakeFiles/powertrain_core.dir/src/update/Ucm.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_23) "Building C object CMakeFiles/powertrain_core.dir/src/update/Ucm.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_24) "Building C object CMakeFiles/powertrain_core.dir/src/update/Ucm.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/update/Ucm.c.o -MF CMakeFiles/powertrain_core.dir/src/update/Ucm.c.o.d -o CMakeFiles/powertrain_core.dir/src/update/Ucm.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/update/Ucm.c
 
 CMakeFiles/powertrain_core.dir/src/update/Ucm.c.i: cmake_force
@@ -397,7 +411,7 @@ CMakeFiles/powertrain_core.dir/src/update/Ucm.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/net/posix/Net_Posix.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/net/posix/Net_Posix.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/net/posix/Net_Posix.c
 CMakeFiles/powertrain_core.dir/src/net/posix/Net_Posix.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_24) "Building C object CMakeFiles/powertrain_core.dir/src/net/posix/Net_Posix.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_25) "Building C object CMakeFiles/powertrain_core.dir/src/net/posix/Net_Posix.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/net/posix/Net_Posix.c.o -MF CMakeFiles/powertrain_core.dir/src/net/posix/Net_Posix.c.o.d -o CMakeFiles/powertrain_core.dir/src/net/posix/Net_Posix.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/net/posix/Net_Posix.c
 
 CMakeFiles/powertrain_core.dir/src/net/posix/Net_Posix.c.i: cmake_force
@@ -411,7 +425,7 @@ CMakeFiles/powertrain_core.dir/src/net/posix/Net_Posix.c.s: cmake_force
 CMakeFiles/powertrain_core.dir/src/osal/posix/Osal_Posix.c.o: CMakeFiles/powertrain_core.dir/flags.make
 CMakeFiles/powertrain_core.dir/src/osal/posix/Osal_Posix.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/osal/posix/Osal_Posix.c
 CMakeFiles/powertrain_core.dir/src/osal/posix/Osal_Posix.c.o: CMakeFiles/powertrain_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_25) "Building C object CMakeFiles/powertrain_core.dir/src/osal/posix/Osal_Posix.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_26) "Building C object CMakeFiles/powertrain_core.dir/src/osal/posix/Osal_Posix.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/powertrain_core.dir/src/osal/posix/Osal_Posix.c.o -MF CMakeFiles/powertrain_core.dir/src/osal/posix/Osal_Posix.c.o.d -o CMakeFiles/powertrain_core.dir/src/osal/posix/Osal_Posix.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/src/osal/posix/Osal_Posix.c
 
 CMakeFiles/powertrain_core.dir/src/osal/posix/Osal_Posix.c.i: cmake_force
@@ -430,6 +444,7 @@ powertrain_core_OBJECTS = \
 "CMakeFiles/powertrain_core.dir/src/safety/E2E.c.o" \
 "CMakeFiles/powertrain_core.dir/src/service/Dm.c.o" \
 "CMakeFiles/powertrain_core.dir/src/service/Sovd.c.o" \
+"CMakeFiles/powertrain_core.dir/src/service/Conn.c.o" \
 "CMakeFiles/powertrain_core.dir/src/exec/Exec.c.o" \
 "CMakeFiles/powertrain_core.dir/src/time/TimeSync.c.o" \
 "CMakeFiles/powertrain_core.dir/src/exec/Sched.c.o" \
@@ -459,6 +474,7 @@ libpowertrain_core.a: CMakeFiles/powertrain_core.dir/src/core/Json.c.o
 libpowertrain_core.a: CMakeFiles/powertrain_core.dir/src/safety/E2E.c.o
 libpowertrain_core.a: CMakeFiles/powertrain_core.dir/src/service/Dm.c.o
 libpowertrain_core.a: CMakeFiles/powertrain_core.dir/src/service/Sovd.c.o
+libpowertrain_core.a: CMakeFiles/powertrain_core.dir/src/service/Conn.c.o
 libpowertrain_core.a: CMakeFiles/powertrain_core.dir/src/exec/Exec.c.o
 libpowertrain_core.a: CMakeFiles/powertrain_core.dir/src/time/TimeSync.c.o
 libpowertrain_core.a: CMakeFiles/powertrain_core.dir/src/exec/Sched.c.o
@@ -480,7 +496,7 @@ libpowertrain_core.a: CMakeFiles/powertrain_core.dir/src/net/posix/Net_Posix.c.o
 libpowertrain_core.a: CMakeFiles/powertrain_core.dir/src/osal/posix/Osal_Posix.c.o
 libpowertrain_core.a: CMakeFiles/powertrain_core.dir/build.make
 libpowertrain_core.a: CMakeFiles/powertrain_core.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_26) "Linking C static library libpowertrain_core.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_27) "Linking C static library libpowertrain_core.a"
 	$(CMAKE_COMMAND) -P CMakeFiles/powertrain_core.dir/cmake_clean_target.cmake
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/powertrain_core.dir/link.txt --verbose=$(VERBOSE)
 

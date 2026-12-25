@@ -115,6 +115,63 @@ test/CMakeFiles/powertrain_test.dir/main.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s
   /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/harness.h \
   /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/tests.h
 
+test/CMakeFiles/powertrain_test.dir/test_conn.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_conn.c \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/SDKSettings.json \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/Availability.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/AvailabilityInternal.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/AvailabilityInternalLegacy.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/AvailabilityVersions.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_bounds.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_ctermid.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_printf.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_stdio.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_string.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types/_intmax_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types/_uint16_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types/_uint32_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types/_uint64_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types/_uint8_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types/_uintmax_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/arm/_types.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/arm/types.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/machine/_types.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/machine/types.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/stdint.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/stdio.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/string.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_posix_availability.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_types.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_symbol_aliasing.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_int16_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_int32_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_int64_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_int8_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_intptr_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_null.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_off_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_seek_set.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_size_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_ssize_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_u_int16_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_u_int32_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_u_int64_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_u_int8_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_uintptr_t.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_va_list.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/stdio.h \
+  /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/21/include/ptrcheck.h \
+  /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/21/include/stdint.h \
+  /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/21/share/asan_ignorelist.txt \
+  /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Conn.h \
+  /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Conn_Types.h \
+  /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Core_Error.h \
+  /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/config/Conn_Cfg.h \
+  /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/harness.h \
+  /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/tests.h
+
 test/CMakeFiles/powertrain_test.dir/test_core.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_core.c \
   /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/SDKSettings.json \
   /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/Availability.h \
@@ -1666,6 +1723,12 @@ test/CMakeFiles/powertrain_test.dir/test_ucm.c.o: /var/folders/cb/ggpzs1cj0tg4ws
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_sm.c:
 
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/SecOC_Types.h:
+
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/SecOC.h:
+
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_secoc.c:
+
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/config/SecBoot_Cfg.h:
 
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_nlink_t.h:
@@ -1686,8 +1749,6 @@ test/CMakeFiles/powertrain_test.dir/test_ucm.c.o: /var/folders/cb/ggpzs1cj0tg4ws
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Net_Types.h:
 
-/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/SomeIp.h:
-
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Sm_Types.h:
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_net.c:
@@ -1697,8 +1758,6 @@ test/CMakeFiles/powertrain_test.dir/test_ucm.c.o: /var/folders/cb/ggpzs1cj0tg4ws
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/machine/signal.h:
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_keym.c:
-
-/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/SecOC_Types.h:
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/config/Sm_Cfg.h:
 
@@ -1758,6 +1817,8 @@ test/CMakeFiles/powertrain_test.dir/test_ucm.c.o: /var/folders/cb/ggpzs1cj0tg4ws
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/config/IdsM_Cfg.h:
 
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Conn_Types.h:
+
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/config/E2E_Cfg.h:
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/IdsM.h:
@@ -1773,8 +1834,6 @@ test/CMakeFiles/powertrain_test.dir/test_ucm.c.o: /var/folders/cb/ggpzs1cj0tg4ws
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_string.h:
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/SomeIp_Types.h:
-
-/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/SecOC.h:
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Sm.h:
 
@@ -1818,13 +1877,13 @@ test/CMakeFiles/powertrain_test.dir/test_ucm.c.o: /var/folders/cb/ggpzs1cj0tg4ws
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Osal_Types.h:
 
-/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/config/Persistency_Cfg.h:
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_osal.c:
 
-/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_condattr_t.h:
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/KeyM.h:
 
-/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_mutexattr_t.h:
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_iam.c:
 
-/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Osal.h:
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Dm_Types.h:
 
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/stdio.h:
 
@@ -1852,6 +1911,14 @@ test/CMakeFiles/powertrain_test.dir/test_ucm.c.o: /var/folders/cb/ggpzs1cj0tg4ws
 
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_key_t.h:
 
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_mutexattr_t.h:
+
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Osal.h:
+
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/config/Persistency_Cfg.h:
+
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_condattr_t.h:
+
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/config/Json_Cfg.h:
 
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_t.h:
@@ -1876,11 +1943,11 @@ test/CMakeFiles/powertrain_test.dir/test_ucm.c.o: /var/folders/cb/ggpzs1cj0tg4ws
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_dm.c:
 
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_core.c:
+
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_useconds_t.h:
 
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/string.h:
-
-/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_core.c:
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/tests.h:
 
@@ -1889,6 +1956,8 @@ test/CMakeFiles/powertrain_test.dir/test_ucm.c.o: /var/folders/cb/ggpzs1cj0tg4ws
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_size_t.h:
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/ports/crypto/Crypto_OpenSsl.h:
+
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_conn.c:
 
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_sigaltstack.h:
 
@@ -1909,8 +1978,6 @@ test/CMakeFiles/powertrain_test.dir/test_ucm.c.o: /var/folders/cb/ggpzs1cj0tg4ws
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/harness.h:
 
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_va_list.h:
-
-/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_secoc.c:
 
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/arm/types.h:
 
@@ -1934,6 +2001,8 @@ test/CMakeFiles/powertrain_test.dir/test_ucm.c.o: /var/folders/cb/ggpzs1cj0tg4ws
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/harness.c:
 
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Conn.h:
+
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/SecBoot_Types.h:
 
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_ino_t.h:
@@ -1943,6 +2012,10 @@ test/CMakeFiles/powertrain_test.dir/test_ucm.c.o: /var/folders/cb/ggpzs1cj0tg4ws
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/config/Phm_Cfg.h:
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Persistency_Types.h:
+
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/SomeIp.h:
+
+/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/config/Conn_Cfg.h:
 
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/machine/_types.h:
 
@@ -1955,14 +2028,6 @@ test/CMakeFiles/powertrain_test.dir/test_ucm.c.o: /var/folders/cb/ggpzs1cj0tg4ws
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_ctermid.h:
 
 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_ssize_t.h:
-
-/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_osal.c:
-
-/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/KeyM.h:
-
-/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_iam.c:
-
-/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Dm_Types.h:
 
 /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/include/Phm_Types.h:
 

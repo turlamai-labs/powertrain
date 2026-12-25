@@ -5,6 +5,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/powertrain_test.dir/harness.c.o.d"
   "CMakeFiles/powertrain_test.dir/main.c.o"
   "CMakeFiles/powertrain_test.dir/main.c.o.d"
+  "CMakeFiles/powertrain_test.dir/test_conn.c.o"
+  "CMakeFiles/powertrain_test.dir/test_conn.c.o.d"
   "CMakeFiles/powertrain_test.dir/test_core.c.o"
   "CMakeFiles/powertrain_test.dir/test_core.c.o.d"
   "CMakeFiles/powertrain_test.dir/test_crc.c.o"
