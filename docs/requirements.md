@@ -164,3 +164,14 @@
 | SRS_Rdiag_00004 | 事件排队：`Conn` 挂着未确认事件时回答进入队列（`RDIAG_QUEUE_MAX`），`Rdiag_MainFunction` 在 ack 到达后按序补发；队列满时丢弃并计 `dropped`；放不进通道行的回答换成简短的 500 回答；通道断开时 `Rdiag_MainFunction` 保留队列并返回 OK | `rdiag_request`、`rdiag_write` |
 | SRS_Rdiag_00005 | 会话归属：不是当前会话的 `sovd-request`/`close-session` 不做任何事并返回 OK（车辆离线期间会话可能在后端已关闭）；请求缺字段或路径不是绝对路径返回相应错误并计 `rejected` | `rdiag_init`、`rdiag_request` |
 | SRS_Rdiag_00006 | 计数：commands/requests/forbidden/rejected/deferred/dropped，`Rdiag_GetStats` 复制计数；NULL 参数返回 INVALID_ARG；`Rdiag_DeInit` 后实例不可用 | `rdiag_init`、`rdiag_request` |
+| SRS_Bridge_00001 | 片间链路：SoC 与 MCU 之间按统一信封传输整条 SOME/IP 报文和原始数据块，信封为 20 字节头 + 负载 + CRC32（IEEE 802.3，覆盖版本到负载末尾，大端）；常量与 chassis 的 `Bridge_Types.h` 逐字节一致，两仓以同一条黄金帧（通道 0x8100、负载 `123456789`、时间戳 0x0102030405060708、CRC `c9cbce8f`）验证 | `bridge_golden_frame` |
+| SRS_Bridge_00002 | 绑定：`Bridge_Init` 用配置里的写回调、轮询读回调（可空）、时间回调（可空）、静态路由表和本地绑定初始化链路；链路本身是一个 Sm 绑定，MCU 提供的服务在本端的代理注册在它上面 | `bridge_proxy_round_trip` |
+| SRS_Bridge_00003 | 生命周期：`Bridge_Init` 置零计数器、序号从 0 起；任一必要项缺失（NULL 指针、无写回调、无本地绑定、路由数与路由表不符）返回 `CORE_E_INVALID_ARG`；`Bridge_DeInit` 后各服务返回 `CORE_E_NOT_INITIALIZED` | `bridge_development_errors` |
+| SRS_Bridge_00004 | 发送：`Bridge_Send` 的通道必须在路由表中（否则 `CORE_E_NOT_FOUND` 并计 rejected），长度 1..`BRIDGE_PAYLOAD_MAX`（否则 `CORE_E_OUT_OF_RANGE`）；帧的序号逐帧加一并在 0xFFFF 回绕，时间戳取时间回调（无则 0）；传输写回调拒绝时返回 `CORE_E_COMMUNICATION_ERROR` 且不计入已发帧数 | `bridge_golden_frame`、`bridge_development_errors` |
+| SRS_Bridge_00005 | 代理发送：链路绑定上的代理发出报文时，绑定取报文前两字节的服务号为通道并成帧发出；服务不在路由表或报文超过最大负载时返回 `CORE_E_NOT_FOUND` 并计 rejected | `bridge_proxy_round_trip` |
+| SRS_Bridge_00006 | 接收：`Bridge_Receive` 把传输送来的字节放入接收环（可一次一帧、也可逐字节），从环头解析；`Bridge_MainFunction` 轮询读回调直到无数据 | `bridge_receive_shapes`、`bridge_polled_transport` |
+| SRS_Bridge_00007 | 校验：版本、标志位、负载长度不合法或 CRC32 不符的帧计入 `FramesCorrupted`，解析器从该帧起点之后一个字节继续寻找，紧随其后的合法帧仍被接收 | `bridge_resync` |
+| SRS_Bridge_00008 | 分发：校验通过的帧按路由表分发——MCU 提供的通道交给链路绑定（代理收到应答），本 SoC 提供的通道交给本地绑定（骨架收到请求）；不在路由表中的帧计入 `FramesRejected` 且不交付 | `bridge_proxy_round_trip`、`bridge_request_to_skeleton`、`bridge_unrouted_channel` |
+| SRS_Bridge_00009 | 序号：接收方记录期望的下一个序号，序号不连续的帧计入 `FramesOutOfSequence` 但照常交付；序号在 0xFFFF 回绕 | `bridge_receive_shapes` |
+| SRS_Bridge_00010 | E2E：`Bridge_SetProtection` 安装或移除一对保护/校验钩子（成对，否则 `CORE_E_INVALID_ARG`）；发送时钩子把尾部追加到负载之后并置 E2E 标志，钩子失败返回 `CORE_E_STATE_VIOLATION`；接收时校验失败的帧计入 `FramesUnprotected` 且不交付 | `bridge_protection` |
+| SRS_Bridge_00011 | 统计与异常：`Bridge_GetStatistics` 返回已发、已收、损坏、乱序、溢出字节、被拒通道、保护失败七类计数；接收环放不下的字节计入 `BytesOverflown`、丢弃环内内容并返回 `CORE_E_RESOURCE_UNAVAILABLE`，之后的合法帧照常接收 | `bridge_overflow`、`bridge_development_errors` |

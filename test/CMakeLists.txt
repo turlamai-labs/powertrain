@@ -29,9 +29,16 @@ add_executable(powertrain_test
     test_json.c
     test_conn.c
     test_ota.c
-    test_rdiag.c)
+    test_rdiag.c
+    test_bridge.c
+    config/Bridge_Cfg.c)
 
-target_include_directories(powertrain_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/config)
+# The UDP transport of the link runs on POSIX hosts only.
+if(UNIX)
+    target_sources(powertrain_test PRIVATE ../ports/host/Bridge_Udp.c)
+endif()
+
+target_include_directories(powertrain_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/config ${CMAKE_CURRENT_SOURCE_DIR}/../ports/host)
 target_link_libraries(powertrain_test PRIVATE powertrain_core)
 # The host engine runs the published vectors when OpenSSL is installed.
 if(OPENSSL_FOUND)
