@@ -15,6 +15,11 @@
 #include "harness.h"
 #include "tests.h"
 
+/* glibc maps these to _Generic inlines; C99 wants the plain functions. */
+#undef strstr
+#undef strchr
+#undef memchr
+
 /* ---- Toy hash engine: 64-bit fold, replicated into 32 bytes. ---------------- */
 
 static void toyFold(uint8_t * context, const uint8_t * input, uint32_t length)
