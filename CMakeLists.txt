@@ -53,6 +53,7 @@ add_library(powertrain_core STATIC
     src/com/Dds.c
     src/com/SomeIp.c
     src/com/Sm.c
+    src/com/Gw.c
     src/com/SomeIpSd.c
     src/security/Crypto.c
     src/security/SecOC.c

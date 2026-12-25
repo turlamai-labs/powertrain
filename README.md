@@ -27,7 +27,7 @@ This is proprietary software. All rights are reserved by Ren Ji (ren.ji). No lic
  ───────────────────────────────────────────────────────────────
  Ucm (OTA)  Crypto  SecOC  KeyM  SecBoot  Iam  IdsM
  E2E  Sched  TimeSync  Dm  Phm  Persistency  Log
- Sm  SomeIp  SomeIpSd  Ipc  Dds  Net  Bridge
+ Sm  SomeIp  SomeIpSd  Ipc  Dds  Gw  Net  Bridge
  Exec  Sched  Core  Crc  Osal
  ───────────────────────────────────────────────────────────────
  Linux / QNX (POSIX), FreeRTOS on AM261x; lwIP as a source dependency

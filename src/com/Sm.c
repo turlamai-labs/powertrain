@@ -9,7 +9,7 @@
  *   id, notifications by the subscription state. Messages are serialized
  *   with SomeIp into a stack buffer and passed to the transport callback.
  * @srs SRS_Sm_00002, SRS_Sm_00003, SRS_Sm_00004, SRS_Sm_00005,
- *      SRS_Sm_00006, SRS_Sm_00007, SRS_Sm_00008, SRS_Sm_00009, SRS_Sm_00010, SRS_Sm_00011
+ *      SRS_Sm_00006, SRS_Sm_00007, SRS_Sm_00008, SRS_Sm_00009, SRS_Sm_00010, SRS_Sm_00011, SRS_Sm_00012
  * @copyright Copyright (c) 2026 Ren Ji (ren.ji). All rights reserved.
  * @author ren.ji
  * @version 0.1.0
@@ -57,30 +57,23 @@ static Core_ErrorType Sm_checkAccess(const Sm_BindingType * binding, const SomeI
 }
 
 /**
- * @brief Serializes a message and hands it to the transport.
+ * @brief Sends a serialized message through a binding as it is.
  * @param binding Binding to send on.
- * @param header Header to write; the length field is filled in.
- * @param payload Payload, may be NULL when length is 0.
- * @param length Payload length.
+ * @param header Header of the message; used for the access check.
+ * @param message Whole serialized message.
+ * @param written Bytes of the message.
  * @return CORE_E_OK, CORE_E_COMMUNICATION_ERROR when the transport refused
- *         the message or it does not fit the stack buffer, CORE_E_NOT_ALLOWED
- *         when the access hook denies the message.
+ *         the message, CORE_E_NOT_ALLOWED when the access hook denies it.
  */
-static Core_ErrorType Sm_send(Sm_BindingType * binding, SomeIp_HeaderType * header, const uint8_t * payload,
-                              uint32_t length)
+static Core_ErrorType Sm_sendRaw(Sm_BindingType * binding, const SomeIp_HeaderType * header, const uint8_t * message,
+                                uint32_t written)
 {
-    uint8_t message[SM_MESSAGE_MAX_SIZE];
     uint8_t secured[SM_MESSAGE_MAX_SIZE + SM_SECURITY_EXTRA];
     const uint8_t * outgoing = message;
     uint32_t outgoingLength = 0U;
-    uint32_t written = 0U;
-    Core_ErrorType result = SomeIp_SerializeMessage(header, payload, length, message, sizeof(message), &written);
+    Core_ErrorType result;
 
-    if (result != CORE_E_OK)
-    {
-        result = CORE_E_COMMUNICATION_ERROR;
-    }
-    else if (Sm_checkAccess(binding, header) != CORE_E_OK)
+    if (Sm_checkAccess(binding, header) != CORE_E_OK)
     {
         /* The process of the binding may not send this message. */
         result = CORE_E_NOT_ALLOWED;
@@ -104,6 +97,35 @@ static Core_ErrorType Sm_send(Sm_BindingType * binding, SomeIp_HeaderType * head
     else
     {
         result = CORE_E_OK;
+    }
+
+    return result;
+}
+
+/**
+ * @brief Serializes a message and hands it to the transport.
+ * @param binding Binding to send on.
+ * @param header Header to write; the length field is filled in.
+ * @param payload Payload, may be NULL when length is 0.
+ * @param length Payload length.
+ * @return CORE_E_OK, CORE_E_COMMUNICATION_ERROR when the transport refused
+ *         the message or it does not fit the stack buffer, CORE_E_NOT_ALLOWED
+ *         when the access hook denies the message.
+ */
+static Core_ErrorType Sm_send(Sm_BindingType * binding, SomeIp_HeaderType * header, const uint8_t * payload,
+                              uint32_t length)
+{
+    uint8_t message[SM_MESSAGE_MAX_SIZE];
+    uint32_t written = 0U;
+    Core_ErrorType result = SomeIp_SerializeMessage(header, payload, length, message, sizeof(message), &written);
+
+    if (result != CORE_E_OK)
+    {
+        result = CORE_E_COMMUNICATION_ERROR;
+    }
+    else
+    {
+        result = Sm_sendRaw(binding, header, message, written);
     }
 
     return result;
@@ -326,7 +348,9 @@ static Core_ErrorType Sm_deliverRequest(Sm_BindingType * binding, const SomeIp_H
         return result;
     }
 
-    if (expectsReply != 0U)
+    /* No skeleton here: the gateway may route the message; only an unhandled
+     * request is answered with an error (see Sm_BindingReceive). */
+    if ((expectsReply != 0U) && (binding->unrouted == NULL))
     {
         Sm_sendError(binding, header, SOMEIP_RETURN_E_UNKNOWN_SERVICE);
     }
@@ -469,6 +493,8 @@ static Core_ErrorType Sm_BindingReceivePlain(Sm_BindingType * binding, const uin
 Core_ErrorType Sm_BindingReceive(Sm_BindingType * binding, const uint8_t * data, uint32_t length)
 {
     Core_ErrorType result;
+    const uint8_t * plain = NULL;
+    uint32_t plainLength = 0U;
 
     if ((binding == NULL) || (data == NULL))
     {
@@ -484,11 +510,31 @@ Core_ErrorType Sm_BindingReceive(Sm_BindingType * binding, const uint8_t * data,
         if (result == CORE_E_OK)
         {
             result = Sm_BindingReceivePlain(binding, inner, innerLength);
+            plain = inner;
+            plainLength = innerLength;
         }
     }
     else
     {
+        plain = data;
+        plainLength = length;
         result = Sm_BindingReceivePlain(binding, data, length);
+    }
+    if ((result == CORE_E_NOT_FOUND) && (binding->unrouted != NULL))
+    {
+        SomeIp_HeaderType header;
+        const uint8_t * payload = NULL;
+        uint32_t payloadLength = 0U;
+
+        /* Nobody on this binding handles the message: the gateway may route it. */
+        result = binding->unrouted(binding->unroutedContext, binding, plain, plainLength);
+        if ((result == CORE_E_NOT_FOUND) && (SomeIp_DeserializeMessage(plain, plainLength, &header, &payload,
+                                                              &payloadLength) == CORE_E_OK)
+            && (header.messageType == (uint8_t)SOMEIP_MESSAGE_REQUEST))
+        {
+            /* No route either: the sender gets its error. */
+            Sm_sendError(binding, &header, SOMEIP_RETURN_E_UNKNOWN_SERVICE);
+        }
     }
 
     return result;
@@ -1212,6 +1258,57 @@ Core_ErrorType Sm_BindingSetProcess(Sm_BindingType * binding, uint16_t process)
     {
         binding->process = process;
         result = CORE_E_OK;
+    }
+
+    return result;
+}
+
+/**
+ * @brief Installs the hook that receives the messages no endpoint of a binding handled.
+ * @param binding Binding. Must not be NULL.
+ * @param unrouted Hook; NULL drops unhandled messages again.
+ * @param context Handed to the hook. May be NULL.
+ * @return CORE_E_OK, CORE_E_INVALID_ARG.
+ */
+Core_ErrorType Sm_BindingSetUnrouted(Sm_BindingType * binding, Sm_UnroutedType unrouted, void * context)
+{
+    Core_ErrorType result;
+
+    if (binding == NULL)
+    {
+        result = CORE_E_INVALID_ARG;
+    }
+    else
+    {
+        binding->unrouted = unrouted;
+        binding->unroutedContext = context;
+        result = CORE_E_OK;
+    }
+
+    return result;
+}
+
+/**
+ * @brief Sends a whole serialized message through a binding as it is.
+ */
+Core_ErrorType Sm_BindingForward(Sm_BindingType * binding, const uint8_t * message, uint32_t length)
+{
+    Core_ErrorType result;
+    SomeIp_HeaderType header;
+    const uint8_t * payload = NULL;
+    uint32_t payloadLength = 0U;
+
+    if ((binding == NULL) || (message == NULL))
+    {
+        result = CORE_E_INVALID_ARG;
+    }
+    else if (SomeIp_DeserializeMessage(message, length, &header, &payload, &payloadLength) != CORE_E_OK)
+    {
+        result = CORE_E_STATE_VIOLATION;
+    }
+    else
+    {
+        result = Sm_sendRaw(binding, &header, message, length);
     }
 
     return result;
