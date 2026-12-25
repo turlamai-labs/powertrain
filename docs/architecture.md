@@ -1,4 +1,3 @@
-
 ### Crypto 接口约定（两仓相同）
 
 - 操作按密钥槽进行，调用方不直接拿密钥参与运算：`AesCbc`（整块，填充由调用方负责）、`AesCmac`（生成或校验，标签可截断到 1..16 字节）、`AesGcm`（加密认证，附加重认证数据）、`Sha256`（一次或分段）、`HmacSha256`、`RandomGenerate`。非对称验签（ECDSA、RSA）由 `KeyM` 之后的扩展项加入同一张引擎表。
@@ -203,6 +202,7 @@ docs/          规范、架构、需求、路线、agent 约定
 | Sm | Communication Management | 服务提供者/消费者的生命周期、实例可用性、订阅处理 | 不生成代码 |
 | SomeIp / SomeIpSd | SOME/IP 绑定 | SOME/IP 序列化与反序列化、服务发现（offer/find/subscribe/eventgroup） | 不做 E2E 保护（另立模块） |
 | Ipc | Communication Management（本机绑定） | 同一 SoC 上进程间通信，共享内存加无锁队列 | 不跨 SoC |
+| Bridge | Communication Management（片间绑定） | 与 chassis 的 MCU 之间的成帧链路：统一信封、静态路由、逐字节重同步、可选 E2E 钩子；对上是 MCU 服务的 Sm 绑定 | 不做传输驱动（项目给写/读回调）、不做 E2E 与 SOME/IP 的适配（项目做） |
 | Net | — | TCP/UDP 套接字的固定池抽象：监听、接受（带等待上界）、连接超时、收发超时、poll 多路复用与回调登记 | 不重写 TCP/IP 协议栈（POSIX 走 BSD 套接字，芯片走 lwIP） |
 | Persistency | Persistency | 键值存储和文件存储，掉电安全 | 不做文件系统 |
 | Log | Logging | 分级日志，stdout、文件或网络输出 | 不做日志分析 |
@@ -280,6 +280,39 @@ docs/          规范、架构、需求、路线、agent 约定
 | 进程模型 | 每个 AA 一个进程，由 Exec 回调启动；本机 IPC 用共享内存 | 符合 AP 的隔离模型，又不需要 AP 的执行管理框架 |
 | 配置格式 | 与 `casting` 同一种文本形式，`machining` 读取后生成 C | agent 可读可写、可 diff；不走 ARXML |
 
+
+## 与 MCU 的片间链路（Bridge）
+
+`Bridge` 把本 SoC 与同一 ECU 内 MCU（跑 chassis）之间的字节管道（共享内存、SPI、UART 或以太网）变成一条可校验的帧链路，与 chassis 的 `Bridge`（MCU 端）成对。一条帧携带一条完整的 SOME/IP 报文或一块原始数据。本端的使用者有三类：
+
+- 作为代理的应用：指向 MCU 服务的代理注册在链路的 Sm 绑定（`Bridge_Type.Binding`）上，`Sm_ProxyRequest` 发出的报文由绑定经链路成帧发出，MCU 的应答按通道回到代理。
+- 本 SoC 提供的服务：MCU 发来的请求按路由表交给配置里的本地绑定（`Local`，即 `Ipc` 的绑定），由该服务在本机的骨架处理。
+- 原始数据块：`Ucm` 把 MCU 镜像块经 `Bridge_Send` 逐块送到 chassis 的 `Fbl`。
+
+信封（两端共用，版本 1；常量在 `Bridge_Types.h`，与 chassis 保持逐字节一致）：
+
+| 偏移 | 长度 | 字段 |
+|---|---|---|
+| 0 | 4 | 起点 `B5 5A C3 3C` |
+| 4 | 1 | 版本 `0x01` |
+| 5 | 1 | 标志：bit0 负载带 E2E 尾部，bit1 原始数据块；其余为 0 |
+| 6 | 2 | 通道：SOME/IP 服务号或原始数据通道号，大端 |
+| 8 | 2 | 负载长度（1..`BRIDGE_PAYLOAD_MAX`，含 E2E 尾部），大端 |
+| 10 | 2 | 序号，每帧加一，0xFFFF 回绕，大端 |
+| 12 | 8 | 发送方的同步时间（纳秒，取自 `TimeSync`），无时基为 0，大端 |
+| 20 | n | 负载（SOME/IP 报文，或原始数据 + 可选 E2E 尾部） |
+| 20+n | 4 | CRC32（IEEE 802.3，反射多项式 0xEDB88320，初值 0xFFFFFFFF，结果取反），覆盖版本到负载末尾，大端 |
+
+CRC 用本仓的 `Crc_CalculateCRC32(data, len, 0xFFFFFFFF, 1)`（IEEE 802.3 变体，与 SOME/IP TP 和以太网一致）；chassis 的 `Crc` 是 AUTOSAR 变体，那一端在 `Bridge.c` 里自带同值的逐位实现。两个仓库的单元测试用同一条“黄金帧”锁定线上的字节：通道 0x8100、负载 `123456789`、时间戳 0x0102030405060708、序号 0，CRC `c9cbce8f`，共 33 字节。
+
+路由是 machining 生成的静态表（`Bridge_RoutesConfig`），每一项是通道号和方向（`Remote`：1 为 MCU 提供，0 为本 SoC 提供）。发送时通道必须在表中，否则 `CORE_E_NOT_FOUND`；接收时不在表中的帧计入 `FramesRejected`、不交付。
+
+接收方把字节放进一个环，从环头解析：帧前不是起点的字节直接丢弃；头部不合法或 CRC 不符的帧只丢掉一个字节，解析器从坏帧起点之后继续寻找，紧随其后的合法帧仍能收到。序号只用来计数（丢失和乱序），不丢弃帧。可选的一对 E2E 钩子由项目安装，尾部跟在负载之后、CRC 之内。
+
+**E2E 的接入方式**：本仓的 `E2E` 模块（Profile 1/2/4/5）是就地写入报文的，而 `Bridge` 的钩子是“负载之后追加尾部”。两者不直接对接：链路上传输的 SOME/IP 报文要带 E2E 时，由项目提供一对适配钩子（`protect`/`check`）调用 `E2E_Protect`/`E2E_Check`，把结果以尾部形式交给 `Bridge`；原始数据块（如镜像）直接用 `Bridge_SetProtection` 安装自己的校验。这个适配器属于项目集成层，不放进本仓。
+
+传输是两个回调：写回调发一帧，读回调由 `Bridge_MainFunction` 轮询；中断驱动的传输直接调用 `Bridge_Receive`。`ports/host/Bridge_Udp.c` 是开发主机上的参考传输（与 chassis 同名文件配对）：两端各绑一个 UDP 端口、向对端端口发数据报，供两仓在同一台主机上联调。
+
 ## 产品线与仓库划分
 
 | 仓库 | 语言 | 放什么 | 为什么单独一个仓 |
@@ -302,6 +335,7 @@ docs/          规范、架构、需求、路线、agent 约定
 | 存储 | NvM、Fee | Persistency |
 | 启动 | FBL 的安全启动链 | SecBoot 校验 SoC 应用镜像 |
 | 工具 | casting | machining |
+| 片间链路 | `Bridge`：MCU 端，代理 Dcm 客户端、FBL 骨架 | `Bridge`：SoC 端，MCU 服务的代理绑定、本地骨架的入口 |
 
 两仓的 issue 互链：一个功能在两仓各开一个 issue，正文互相引用。
 
