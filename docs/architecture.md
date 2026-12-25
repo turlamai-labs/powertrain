@@ -94,6 +94,14 @@
 
 
 
+### Net 套接字抽象
+
+- 上层（DoIP、SOME/IP-SD 的 UDP、SOVD 的 HTTP、OTA 的下载）只通过 `Net` 使用网络：固定池里分配 TCP/UDP 套接字，监听、接受、连接、收发、轮询这几个动作；TCP/IP 协议栈本身不重写——POSIX 平台走 BSD 套接字（`src/net/posix`），芯片平台可以换 lwIP 而接口不变。
+- 监听套接字一律非阻塞，`Net_TcpAccept` 在连接超时内等待一个挂起连接，接受后把新套接字恢复成阻塞并带默认收发超时；`Net_TcpConnect` 用非阻塞连接加 poll 实现可配置的连接超时。这样所有等待都有上界，不会把调用线程挂死。
+- 多路复用有两种用法：`Net_Poll` 对一组套接字等一次并返回每项的事件位；`Net_SetCallback` 加 `Net_MainFunction` 由网络层自己轮询已登记的套接字并回调就绪者，服务模块（Dm 的 DoIP 监听、Sovd 的监听）用后者接进自己的主函数。
+- 线上协议的大端字段由各模块自己用移位拼装，`Net` 只做地址换算（`Net_Ipv4`、`Net_Ipv4Byte`，主机序），不在抽象层引入字节序宏。
+
+
 ## 定位
 
 Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、面向服务通信、存储、诊断、更新和信息安全。它对应 Adaptive AUTOSAR 的功能集群，但不依赖 AP 的工具链和 ARXML：模块按 AP 的分层和命名组织，接口保持可比对，项目通过配置工具 `machining` 生成配置代码和服务接口代码后直接编译。
@@ -137,6 +145,7 @@ src/
   osal/        Osal 接口；osal/posix、osal/freertos 是两个移植
   exec/        Exec（运行管理：机器状态、功能组状态）、Sched（确定性调度）
   com/         Sm、SomeIp、SomeIpSd、Ipc
+  net/         Net（POSIX 后端在 net/posix）
   service/     Log、Persistency、Phm、Dm、Sovd、TimeSync
   security/    Crypto、SecOC、KeyM、SecBoot、Iam、IdsM
   update/      Ucm、Ota
@@ -158,6 +167,7 @@ docs/          规范、架构、需求、路线、agent 约定
 | Sm | Communication Management | 服务提供者/消费者的生命周期、实例可用性、订阅处理 | 不生成代码 |
 | SomeIp / SomeIpSd | SOME/IP 绑定 | SOME/IP 序列化与反序列化、服务发现（offer/find/subscribe/eventgroup） | 不做 E2E 保护（另立模块） |
 | Ipc | Communication Management（本机绑定） | 同一 SoC 上进程间通信，共享内存加无锁队列 | 不跨 SoC |
+| Net | — | TCP/UDP 套接字的固定池抽象：监听、接受（带等待上界）、连接超时、收发超时、poll 多路复用与回调登记 | 不重写 TCP/IP 协议栈（POSIX 走 BSD 套接字，芯片走 lwIP） |
 | Persistency | Persistency | 键值存储和文件存储，掉电安全 | 不做文件系统 |
 | Log | Logging | 分级日志，stdout、文件或网络输出 | 不做日志分析 |
 | TimeSync | Time Synchronization | 基于 gPTP 的时间基，给应用一个统一时钟 | 不实现 gPTP 协议栈（用 linuxptp 或芯片 SDK） |
