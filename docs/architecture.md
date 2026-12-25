@@ -74,6 +74,13 @@
 - 全局时间被大幅纠正时 `Sched_ReAnchor` 给出新起点，当前超周期走完后生效。实时策略（SCHED_FIFO、mlockall、核亲和性）属于项目移植层，不在库里。
 
 
+### E2E 端到端保护与 Crc
+
+- 安全相关数据（SOME/IP 负载、共享内存、总线）在序列化后由 E2E 加计数器和 CRC：发送前 `Protect`，接收后 `Check` 得到状态（OK / OKSOMELOST / REPEATED / WRONGCRC / SYNCERR），由调用方决定处置；计数器状态按数据元素由调用方保存。
+- 实现 AUTOSAR Profile 1（CRC-8 SAE J1850，4 位计数器，四种 Data ID 模式）、Profile 2（CRC-8 0x2F，按计数器选 Data ID）、Profile 4（CRC-32 0xF4ACFB13，16 位长度与计数器）和 Profile 5（CRC-16 CCITT-FALSE，8 位计数器）；CRC 参数与 AUTOSAR 一致，所以与其他 AUTOSAR E2E 实现互通。
+- CRC 由 `Crc` 模块统一提供（AUTOSAR CRC 库的五个例程，支持分段续算）；Persistency 的记录校验也走它，库里不再有第二份 CRC 实现。与 chassis 的 E2E/CRC 接口约定相同，两边的算法与测试向量一致。
+
+
 ## 定位
 
 Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、面向服务通信、存储、诊断、更新和信息安全。它对应 Adaptive AUTOSAR 的功能集群，但不依赖 AP 的工具链和 ARXML：模块按 AP 的分层和命名组织，接口保持可比对，项目通过配置工具 `machining` 生成配置代码和服务接口代码后直接编译。
@@ -112,7 +119,8 @@ Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、�
 ```
 include/       所有模块的对外头文件（<Module>.h、<Module>_Types.h）
 src/
-  core/        Core：错误码
+  core/        Core：错误码；Crc：CRC 例程
+  safety/      E2E：端到端保护
   osal/        Osal 接口；osal/posix、osal/freertos 是两个移植
   exec/        Exec（运行管理：机器状态、功能组状态）、Sched（确定性调度）
   com/         Sm、SomeIp、SomeIpSd、Ipc
@@ -141,6 +149,8 @@ docs/          规范、架构、需求、路线、agent 约定
 | Log | Logging | 分级日志，stdout、文件或网络输出 | 不做日志分析 |
 | TimeSync | Time Synchronization | 基于 gPTP 的时间基，给应用一个统一时钟 | 不实现 gPTP 协议栈（用 linuxptp 或芯片 SDK） |
 | Sched | — | 确定性调度：静态调度表按绝对时间执行（超周期、WCET、迟到监控），与 CP 侧 OsScheduleTable 同一思路 | 不做运行时裁决、不做调度表设计（machining 生成）、不管 OS 实时策略 |
+| E2E | E2E Protection（Profile 1/2/4/5） | 端到端保护：计数器 + Data ID + CRC，检测重复、丢失、乱序、伪装、损坏；供应用和 Phm 使用 | 不做超时监控（调用方按状态处置） |
+| Crc | CRC Supervision | CRC-8 J1850/H2F、CRC-16、CRC-32、CRC-32 P4，AUTOSAR 参数，可续算 | 不做硬件 CRC |
 | Dm | Diagnostics | SoC 侧 UDS 服务（经 DoIP），并把 MCU 的诊断转发到 chassis 的 Dcm | 不做刷写 MCU（由 Ucm 经 chassis FBL 完成） |
 | Phm | Health Monitoring | 进程健康监控、存活监督、故障反应 | 不做硬件看门狗驱动（项目移植） |
 | Crypto / KeyM | Crypto, Key Management | 对称/非对称加密、哈希、签名，密钥存储和生命周期；引擎对接芯片的安全模块（HSE、SE） | 不实现算法库（源码依赖引入） |
