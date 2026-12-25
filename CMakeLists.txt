@@ -41,6 +41,7 @@ add_library(powertrain_core STATIC
     src/safety/E2E.c
     src/service/Dm.c
     src/service/Sovd.c
+    src/cloud/Conn.c
     src/exec/Exec.c
     src/time/TimeSync.c
     src/exec/Sched.c

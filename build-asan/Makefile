@@ -658,6 +658,30 @@ src/security/SecOC.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/powertrain_core.dir/build.make CMakeFiles/powertrain_core.dir/src/security/SecOC.c.s
 .PHONY : src/security/SecOC.c.s
 
+src/service/Conn.o: src/service/Conn.c.o
+.PHONY : src/service/Conn.o
+
+# target to build an object file
+src/service/Conn.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/powertrain_core.dir/build.make CMakeFiles/powertrain_core.dir/src/service/Conn.c.o
+.PHONY : src/service/Conn.c.o
+
+src/service/Conn.i: src/service/Conn.c.i
+.PHONY : src/service/Conn.i
+
+# target to preprocess a source file
+src/service/Conn.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/powertrain_core.dir/build.make CMakeFiles/powertrain_core.dir/src/service/Conn.c.i
+.PHONY : src/service/Conn.c.i
+
+src/service/Conn.s: src/service/Conn.c.s
+.PHONY : src/service/Conn.s
+
+# target to generate assembly for a file
+src/service/Conn.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/powertrain_core.dir/build.make CMakeFiles/powertrain_core.dir/src/service/Conn.c.s
+.PHONY : src/service/Conn.c.s
+
 src/service/Dm.o: src/service/Dm.c.o
 .PHONY : src/service/Dm.o
 
@@ -899,6 +923,9 @@ help:
 	@echo "... src/security/SecOC.o"
 	@echo "... src/security/SecOC.i"
 	@echo "... src/security/SecOC.s"
+	@echo "... src/service/Conn.o"
+	@echo "... src/service/Conn.i"
+	@echo "... src/service/Conn.s"
 	@echo "... src/service/Dm.o"
 	@echo "... src/service/Dm.i"
 	@echo "... src/service/Dm.s"

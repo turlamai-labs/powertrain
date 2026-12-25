@@ -464,10 +464,24 @@ test/CMakeFiles/powertrain_test.dir/test_json.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/powertrain_test.dir/test_json.c.s"
 	cd /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/test && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_json.c -o CMakeFiles/powertrain_test.dir/test_json.c.s
 
+test/CMakeFiles/powertrain_test.dir/test_conn.c.o: test/CMakeFiles/powertrain_test.dir/flags.make
+test/CMakeFiles/powertrain_test.dir/test_conn.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_conn.c
+test/CMakeFiles/powertrain_test.dir/test_conn.c.o: test/CMakeFiles/powertrain_test.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_29) "Building C object test/CMakeFiles/powertrain_test.dir/test_conn.c.o"
+	cd /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/test && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT test/CMakeFiles/powertrain_test.dir/test_conn.c.o -MF CMakeFiles/powertrain_test.dir/test_conn.c.o.d -o CMakeFiles/powertrain_test.dir/test_conn.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_conn.c
+
+test/CMakeFiles/powertrain_test.dir/test_conn.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/powertrain_test.dir/test_conn.c.i"
+	cd /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/test && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_conn.c > CMakeFiles/powertrain_test.dir/test_conn.c.i
+
+test/CMakeFiles/powertrain_test.dir/test_conn.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/powertrain_test.dir/test_conn.c.s"
+	cd /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/test && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_conn.c -o CMakeFiles/powertrain_test.dir/test_conn.c.s
+
 test/CMakeFiles/powertrain_test.dir/test_crypto_vectors.c.o: test/CMakeFiles/powertrain_test.dir/flags.make
 test/CMakeFiles/powertrain_test.dir/test_crypto_vectors.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_crypto_vectors.c
 test/CMakeFiles/powertrain_test.dir/test_crypto_vectors.c.o: test/CMakeFiles/powertrain_test.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_29) "Building C object test/CMakeFiles/powertrain_test.dir/test_crypto_vectors.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_30) "Building C object test/CMakeFiles/powertrain_test.dir/test_crypto_vectors.c.o"
 	cd /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/test && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT test/CMakeFiles/powertrain_test.dir/test_crypto_vectors.c.o -MF CMakeFiles/powertrain_test.dir/test_crypto_vectors.c.o.d -o CMakeFiles/powertrain_test.dir/test_crypto_vectors.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_crypto_vectors.c
 
 test/CMakeFiles/powertrain_test.dir/test_crypto_vectors.c.i: cmake_force
@@ -481,7 +495,7 @@ test/CMakeFiles/powertrain_test.dir/test_crypto_vectors.c.s: cmake_force
 test/CMakeFiles/powertrain_test.dir/test_persistency_file.c.o: test/CMakeFiles/powertrain_test.dir/flags.make
 test/CMakeFiles/powertrain_test.dir/test_persistency_file.c.o: /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_persistency_file.c
 test/CMakeFiles/powertrain_test.dir/test_persistency_file.c.o: test/CMakeFiles/powertrain_test.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_30) "Building C object test/CMakeFiles/powertrain_test.dir/test_persistency_file.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_31) "Building C object test/CMakeFiles/powertrain_test.dir/test_persistency_file.c.o"
 	cd /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/test && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT test/CMakeFiles/powertrain_test.dir/test_persistency_file.c.o -MF CMakeFiles/powertrain_test.dir/test_persistency_file.c.o.d -o CMakeFiles/powertrain_test.dir/test_persistency_file.c.o -c /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/test/test_persistency_file.c
 
 test/CMakeFiles/powertrain_test.dir/test_persistency_file.c.i: cmake_force
@@ -522,6 +536,7 @@ powertrain_test_OBJECTS = \
 "CMakeFiles/powertrain_test.dir/test_net.c.o" \
 "CMakeFiles/powertrain_test.dir/test_sovd.c.o" \
 "CMakeFiles/powertrain_test.dir/test_json.c.o" \
+"CMakeFiles/powertrain_test.dir/test_conn.c.o" \
 "CMakeFiles/powertrain_test.dir/test_crypto_vectors.c.o" \
 "CMakeFiles/powertrain_test.dir/test_persistency_file.c.o"
 
@@ -556,6 +571,7 @@ test/powertrain_test: test/CMakeFiles/powertrain_test.dir/test_dm.c.o
 test/powertrain_test: test/CMakeFiles/powertrain_test.dir/test_net.c.o
 test/powertrain_test: test/CMakeFiles/powertrain_test.dir/test_sovd.c.o
 test/powertrain_test: test/CMakeFiles/powertrain_test.dir/test_json.c.o
+test/powertrain_test: test/CMakeFiles/powertrain_test.dir/test_conn.c.o
 test/powertrain_test: test/CMakeFiles/powertrain_test.dir/test_crypto_vectors.c.o
 test/powertrain_test: test/CMakeFiles/powertrain_test.dir/test_persistency_file.c.o
 test/powertrain_test: test/CMakeFiles/powertrain_test.dir/build.make
@@ -565,7 +581,7 @@ test/powertrain_test: libpowertrain_persistence_file.a
 test/powertrain_test: /opt/homebrew/opt/openssl/lib/libcrypto.dylib
 test/powertrain_test: libpowertrain_core.a
 test/powertrain_test: test/CMakeFiles/powertrain_test.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_31) "Linking C executable powertrain_test"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/CMakeFiles --progress-num=$(CMAKE_PROGRESS_32) "Linking C executable powertrain_test"
 	cd /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan/test && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/powertrain_test.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

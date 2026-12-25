@@ -35,6 +35,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/powertrain_core.dir/src/security/SecBoot.c.o.d"
   "CMakeFiles/powertrain_core.dir/src/security/SecOC.c.o"
   "CMakeFiles/powertrain_core.dir/src/security/SecOC.c.o.d"
+  "CMakeFiles/powertrain_core.dir/src/service/Conn.c.o"
+  "CMakeFiles/powertrain_core.dir/src/service/Conn.c.o.d"
   "CMakeFiles/powertrain_core.dir/src/service/Dm.c.o"
   "CMakeFiles/powertrain_core.dir/src/service/Dm.c.o.d"
   "CMakeFiles/powertrain_core.dir/src/service/Log.c.o"

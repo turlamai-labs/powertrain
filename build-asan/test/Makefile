@@ -212,6 +212,30 @@ main.c.s:
 	cd /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan && $(MAKE) $(MAKESILENT) -f test/CMakeFiles/powertrain_test.dir/build.make test/CMakeFiles/powertrain_test.dir/main.c.s
 .PHONY : main.c.s
 
+test_conn.o: test_conn.c.o
+.PHONY : test_conn.o
+
+# target to build an object file
+test_conn.c.o:
+	cd /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan && $(MAKE) $(MAKESILENT) -f test/CMakeFiles/powertrain_test.dir/build.make test/CMakeFiles/powertrain_test.dir/test_conn.c.o
+.PHONY : test_conn.c.o
+
+test_conn.i: test_conn.c.i
+.PHONY : test_conn.i
+
+# target to preprocess a source file
+test_conn.c.i:
+	cd /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan && $(MAKE) $(MAKESILENT) -f test/CMakeFiles/powertrain_test.dir/build.make test/CMakeFiles/powertrain_test.dir/test_conn.c.i
+.PHONY : test_conn.c.i
+
+test_conn.s: test_conn.c.s
+.PHONY : test_conn.s
+
+# target to generate assembly for a file
+test_conn.c.s:
+	cd /var/folders/cb/ggpzs1cj0tg4wsxv1s6_02m80000gq/T/powertrain-conn/build-asan && $(MAKE) $(MAKESILENT) -f test/CMakeFiles/powertrain_test.dir/build.make test/CMakeFiles/powertrain_test.dir/test_conn.c.s
+.PHONY : test_conn.c.s
+
 test_core.o: test_core.c.o
 .PHONY : test_core.o
 
@@ -879,6 +903,9 @@ help:
 	@echo "... main.o"
 	@echo "... main.i"
 	@echo "... main.s"
+	@echo "... test_conn.o"
+	@echo "... test_conn.i"
+	@echo "... test_conn.s"
 	@echo "... test_core.o"
 	@echo "... test_core.i"
 	@echo "... test_core.s"

@@ -34,4 +34,5 @@
 - `Net`：套接字抽象——固定池的 TCP/UDP 套接字，监听/接受/连接都带等待上界，收发超时、选项、poll 多路复用与回调登记；POSIX 后端用 BSD 套接字。
 - `Sovd`：车辆诊断服务（ISO 17978）——HTTP 请求行解析、/vehicle 资源树（应用、故障、数据、配置、日志、更新、诊断入口）的 JSON 编解码与状态码、只读/读写访问模式、WebSocket 帧编解码；传输由项目或 Connectivity 提供。
 - `Json`：core 的极小 JSON 编解码——游标式写入器（可只测长度、溢出不越界）、按键取值与类型化解析（含 `\uXXXX` 解码）；Sovd 改为复用它，Connectivity 与 Ota 后续共用。
+- `Conn`（Connectivity）：到 dispatch 的出站会话——换行分帧的 JSON 契约（hello/welcome、ack、指令验签与严格递增序号）、事件重发与超时丢弃、断线重连；传输与 TLS 由端口提供。Closes #23
 - 文档：架构（含与 `chassis` 的分工、信息安全的两半设计、SOVD 与 OTA 的完整链路、产品线划分）、路线（含信息安全、SOVD、更新与远程诊断阶段）、需求、agent 约定。
