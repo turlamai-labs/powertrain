@@ -27,7 +27,7 @@
  Ucm（OTA）  Crypto  KeyM  SecBoot  Iam  IdsM
  Dm  Phm  Persistency  Log  TimeSync
  Sm  SomeIp  SomeIpSd  Ipc  Net
- Exec  Core  Osal
+ Exec  Sched  ExecDet  Core  Osal
  ───────────────────────────────────────────────────────────────
  Linux / QNX（POSIX），AM261x 上的 FreeRTOS；lwIP 以源码依赖引入
 ```

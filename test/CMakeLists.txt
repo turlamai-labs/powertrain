@@ -20,6 +20,7 @@ add_executable(powertrain_test
     test_iam.c
     test_timesync.c
     test_sched.c
+    test_execdet.c
     test_crc.c
     test_e2e.c
     test_phm.c

@@ -11,6 +11,7 @@
 
 ### Added
 
+- `ExecDet`：确定性执行——进程内的周期激活（注册服务、服务发现、初始化、kRun、终止），kRun 落在不漂移的时间栅格上，时间戳取名义时刻；上一周期超限返回 `CORE_E_TIMEOUT`、激活照常；随机数（SplitMix64）与工作线程池保证数据确定性（每个元素的随机数只取决于种子、周期号和序号）；`ExecDetMaster` 以 M-of-N 同步多个客户端的激活时刻，首个 kRun 对齐全局时间。对齐 AP 的 DeterministicClient。
 - `Bridge
 - `Gw`：`Sm` 各绑定之间的服务网关——静态路由表（来源绑定、服务号 → 目标绑定），`Sm` 新增可选的未路由钩子（`Sm_BindingSetUnrouted`）和 `Sm_BindingForward`；没有端点处理的报文先交网关，网关查表后经目标绑定原样转发，请求、应答和事件通知同样路由；没有路由时期待应答的请求照旧回 `E_UNKNOWN_SERVICE`。DDS 参与者由此可以调用 MCU（`Bridge` 绑定）上的服务并收到事件。
 - `Dds`：`Sm` 的 DDS 绑定——RTPS 2.3 over UDP 的最小子集（静态发现、DATA/HEARTBEAT/ACKNACK/GAP、reliability/durability/deadline、历史重传），负载为序列化的 SOME/IP 报文；`Dds_BindingInit` + `Dds_ForwardToBinding` 接入 Sm。`：与同一 ECU 内 MCU（chassis）之间的片间链路，SoC 端。统一信封（起点 `B5 5A C3 3C`、版本、标志、通道、长度、序号、同步时间戳、CRC32 IEEE 802.3），整条 SOME/IP 报文或原始数据块作为负载；链路本身是一个 Sm 绑定，MCU 提供的服务在本端的代理注册在它上面，MCU 发给本 SoC 的请求交给配置里的本地绑定；静态路由表；接收环按字节重新同步，坏帧只丢一个字节；序号只计数不丢帧；可选 E2E 钩子；七类计数。`ports/host/Bridge_Udp.c` 为开发主机上的 UDP 参考传输。与 chassis 的 `Bridge`（#23）共用信封和 `Bridge_Types.h`，两仓以同一条黄金帧验证。E2E 模块与本模块钩子的适配属于项目层（见 architecture.md）。Closes #54。- `Dds`：`Sm` 的 DDS 绑定——RTPS 2.3 over UDP 的最小子集，用于与第三方参与者（他厂 SoC 上的 AP 应用、SOME/IP over DDS 实现、记录工具）互通，与负责 MCU 片间链路的 `Bridge` 并存。静态发现（无 SPDP/SEDP），DATA/HEARTBEAT/ACKNACK/GAP，QoS 子集（reliability、durability、deadline），可靠写者保留历史并按 ACKNACK 重传，读者只跟踪期望序号、不做乱序缓存；负载为序列化的 SOME/IP 报文。`Dds_BindingInit` 创建经指定写者的 Sm 绑定，`Dds_ForwardToBinding` 为读者侧监听器。`ports/host/Dds_Udp.c` 为主机参考传输。与 AP 的完整互操作（动态发现、XTYPES）另立。Closes #55。

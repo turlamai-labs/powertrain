@@ -26,7 +26,7 @@ Licensed under the Apache License, Version 2.0; see `LICENSE`. You may use, modi
  Application (per project; service proxies and skeletons are generated)
  ───────────────────────────────────────────────────────────────
  Ucm (OTA)  Crypto  SecOC  KeyM  SecBoot  Iam  IdsM
- E2E  Sched  TimeSync  Dm  Phm  Persistency  Log
+ E2E  Sched  ExecDet  TimeSync  Dm  Phm  Persistency  Log
  Sm  SomeIp  SomeIpSd  Ipc  Dds  Gw  Net  Bridge
  Exec  Sched  Core  Crc  Osal
  ───────────────────────────────────────────────────────────────

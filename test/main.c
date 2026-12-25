@@ -36,6 +36,7 @@ int main(void)
     (void)test_idsm();
     (void)test_timesync();
     (void)test_sched();
+    (void)test_execdet();
     (void)test_crc();
     (void)test_e2e();
     (void)test_phm();

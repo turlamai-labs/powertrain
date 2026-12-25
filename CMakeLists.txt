@@ -47,6 +47,7 @@ add_library(powertrain_core STATIC
     src/exec/Exec.c
     src/time/TimeSync.c
     src/exec/Sched.c
+    src/exec/ExecDet.c
     src/service/Log.c
     src/com/Ipc.c
     src/com/Bridge.c

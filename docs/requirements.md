@@ -112,6 +112,13 @@
 | SRS_Sched_00002 | Start 以单调时钟上的绝对时刻作为超周期起点；Stop 在本次激活结束后停止，停止状态下 RunOnce 返回 CORE_E_NOT_ALLOWED，Run 立即返回 | `sched_run`、`sched_init` |
 | SRS_Sched_00003 | RunOnce 等到条目的绝对时刻（Osal_SleepUntilNs，已过立即执行、不累积漂移），运行任务到结束；迟到量（相对表偏移）超过阈值和运行时间超过 WCET（0 为不检查）只计数并报告给监控回调，不跳过、不修复；每个任务的激活数、最大迟到、最大运行时间和超时数可读 | `sched_run`、`sched_late` |
 | SRS_Sched_00004 | 全局时间被纠正后，ReAnchor 给出的新起点在下一个超周期边界生效（已在首条目之前则立即生效）；当前超周期按原表走完 | `sched_reanchor` |
+| SRS_ExecDet_00001 | 客户端静态分配；初始化校验配置（工作线程数不超 EXECDET_WORKER_MAX；没有同步主机的客户端必须有周期时间，事件触发需要主机），按配置创建工作线程池；Deinit 停止并回收线程池，之后可复用存储 | `execdet_init` |
+| SRS_ExecDet_00002 | WaitForActivation 的激活顺序固定：REGISTER_SERVICES、SERVICE_DISCOVERY、INIT 各一次且立即返回，之后是 kRun 周期；kRun 次数达到配置值（0 为不限）或主机应答 TERMINATE 时返回 TERMINATE 并保持；主机要求时插入一次 SERVICE_DISCOVERY 后继续 kRun | `execdet_periodic`、`execdet_sync` |
+| SRS_ExecDet_00003 | 周期激活落在“上次名义时刻 + 周期”的时间栅格上，等待不累积漂移；有主机时首个 kRun（周期为 0 时每个 kRun）的激活时刻取自主机应答，0 表示立即；主机不可达返回 CORE_E_COMMUNICATION_ERROR，本次不激活 | `execdet_periodic`、`execdet_sync`、`execdet_nosync` |
+| SRS_ExecDet_00004 | 激活时间戳是名义栅格时刻（不是实际唤醒时刻），周期内多次读取不变；不在 kRun 周期内、或周期为 0 时读取下一个激活时刻返回 CORE_E_NOT_ALLOWED | `execdet_periodic` |
+| SRS_ExecDet_00005 | 上一 kRun 周期超过周期时间时下一次等待返回 CORE_E_TIMEOUT，激活仍为 RUN、栅格不变、不跳过；周期时长、迟到量、超限次数计入统计并可读 | `execdet_overrun` |
+| SRS_ExecDet_00006 | 同步主机执行 M-of-N：本轮收到不少于 M 个不同客户端的请求时给出应答——首个 kRun 在配置的时刻（未配置则留一个周期的提前量），事件触发为立即，NotifyServiceChange 后一次 SERVICE_DISCOVERY，最大循环数达到上限为 TERMINATE；所有请求过的客户端取走应答后本轮结束，之后到达的请求开启下一轮，本轮未结束前已取走应答的客户端再请求返回 CORE_E_BUSY，同一客户端重复请求不重复计数 | `execdet_master`、`execdet_sync` |
+| SRS_ExecDet_00007 | 随机数由种子决定（SplitMix64），SetRandomSeed 可重置，种子 0 视为 1；工作线程池按容器顺序分发元素，每个元素的随机数只取决于种子、周期号和序号，与线程数和调度无关；线程数为 0 时在调用线程顺序执行；空容器不报错 | `execdet_random`、`execdet_pool` |
 | SRS_Sched_00005 | 执行器计数可读：已开始的超周期数、迟到总数、超时总数、最大迟到量；状态可读 | `sched_run`、`sched_late`、`sched_reanchor` |
 | SRS_Crc_00001 | 提供 AUTOSAR CRC 库的五个例程：CRC-8 SAE J1850（0x1D）、CRC-8 H2F（0x2F）、CRC-16 CCITT-FALSE（0x1021）、CRC-32 IEEE 802.3、CRC-32 0xF4ACFB13；按位计算不放表，可重入；按 AUTOSAR 约定支持分段续算（上次结果作起始值、isFirstCall 为 FALSE）；对 "123456789" 的结果与公开校验值一致（0x4B、0xDF、0x29B1、0xCBF43926、0x1697D06A） | `crc_vectors` |
 | SRS_E2E_00001 | Profile 1 保护：写 4 位计数器（0..14 循环）到配置字节的低半字节，CRC-8 SAE J1850 覆盖 Data ID（BOTH/LOW/ALT/NIBBLE 四种模式）和除 CRC 字节外的全部字节，NIBBLE 模式把 Data ID 高字节的低半字节放在计数器字节的高半字节；配置非法（模式、偏移越界）返回参数错误 | `e2e_p01` |

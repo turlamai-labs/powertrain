@@ -73,6 +73,14 @@
 - 全局时间被大幅纠正时 `Sched_ReAnchor` 给出新起点，当前超周期走完后生效。实时策略（SCHED_FIFO、mlockall、核亲和性）属于项目移植层，不在库里。
 
 
+### ExecDet 确定性执行
+
+- 与 Sched 的分工：Sched 在线程一级按静态表触发任务（时间确定性由表保证）；ExecDet 在进程一级给应用一个可复现的周期（AP 的 DeterministicClient），供需要数据确定性的算法（软件锁步、仿真复用）使用。两者都以 TimeSync 的全局时间对齐。
+- 激活顺序固定（注册服务、服务发现、初始化、kRun、终止），kRun 落在“上次名义时刻 + 周期”的时间栅格上；时间戳返回名义时刻，所以冗余进程读到同一个值。超时只上报不修复：上一周期超限返回 `CORE_E_TIMEOUT`，激活照常、栅格不变。
+- 随机数（SplitMix64）和工作线程池保证数据确定性：每个元素的随机数只取决于种子、周期号和序号，线程数和调度不影响结果。
+- 同步主机 `ExecDetMaster` 执行 M-of-N：N 个客户端中至少 M 个请求后统一给出下一激活时刻（首个 kRun 取自全局时间，由项目用 `TimeSync_ToMonotonic` 换算），事件触发的客户端每周期都同步。主机本身不加锁，由项目的通道（Ipc、ara::com）串行化访问。
+
+
 ### E2E 端到端保护与 Crc
 
 - 安全相关数据（SOME/IP 负载、共享内存、总线）在序列化后由 E2E 加计数器和 CRC：发送前 `Protect`，接收后 `Check` 得到状态（OK / OKSOMELOST / REPEATED / WRONGCRC / SYNCERR），由调用方决定处置；计数器状态按数据元素由调用方保存。
@@ -178,7 +186,7 @@ src/
   core/        Core：错误码；Crc：CRC 例程；Json：JSON 编解码
   safety/      E2E：端到端保护
   osal/        Osal 接口；osal/posix、osal/freertos 是两个移植
-  exec/        Exec（运行管理：机器状态、功能组状态）、Sched（确定性调度）
+  exec/        Exec（运行管理：机器状态、功能组状态）、Sched（确定性调度）、ExecDet（确定性执行）
   com/         Sm、SomeIp、SomeIpSd、Ipc、Dds、Gw
   net/         Net（POSIX 后端在 net/posix）
   service/     Log、Persistency、Phm、Dm、Sovd、TimeSync
@@ -210,6 +218,7 @@ docs/          规范、架构、需求、路线、agent 约定
 | Log | Logging | 分级日志，stdout、文件或网络输出 | 不做日志分析 |
 | TimeSync | Time Synchronization | 基于 gPTP 的时间基，给应用一个统一时钟 | 不实现 gPTP 协议栈（用 linuxptp 或芯片 SDK） |
 | Sched | — | 确定性调度：静态调度表按绝对时间执行（超周期、WCET、迟到监控），与 CP 侧 OsScheduleTable 同一思路 | 不做运行时裁决、不做调度表设计（machining 生成）、不管 OS 实时策略 |
+| ExecDet | Execution Management（确定性执行） | 进程内的周期激活：激活顺序、时间栅格、确定性时间戳与随机数、工作线程池、M-of-N 同步主机，对齐 AP 的 DeterministicClient | 不做软件锁步框架、不做资源预算核算、不管 OS 实时策略 |
 | E2E | E2E Protection（Profile 1/2/4/5） | 端到端保护：计数器 + Data ID + CRC，检测重复、丢失、乱序、伪装、损坏；供应用和 Phm 使用 | 不做超时监控（调用方按状态处置） |
 | Crc | CRC Supervision | CRC-8 J1850/H2F、CRC-16、CRC-32、CRC-32 P4，AUTOSAR 参数，可续算 | 不做硬件 CRC |
 | Dm | Diagnostics | SoC 侧 UDS 服务（经 DoIP），并把 MCU 的诊断转发到 chassis 的 Dcm | 不做刷写 MCU（由 Ucm 经 chassis FBL 完成） |

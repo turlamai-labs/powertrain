@@ -24,7 +24,7 @@
 ## 阶段 2：服务与基础功能
 
 1. `Persistency`：键值存储，掉电安全。
-2. `Phm`：进程健康监控和故障反应；`Exec` 增加按功能组监督进程。
+2. `Phm`：进程健康监控和故障反应；`Exec` 增加按功能组监督进程。确定性执行 `ExecDet` 已完成（#66）：周期激活落在时间栅格上，确定性时间戳、随机数与工作线程池，M-of-N 同步主机对齐 AP 的 DeterministicClient。
 3. `TimeSync`：gPTP 时间基，给应用一个统一时钟（实现依赖 linuxptp 或芯片 SDK）。
 4. `Net`：套接字抽象、多路复用；`TcpIp` 不重做，直接用 lwIP 或 BSD 套接字。
 5. `Dm`：SoC 侧 UDS over DoIP（会话、安全访问、读 DID、例程），并把指向 MCU 的诊断转发到 chassis 的 `Dcm` 客户端。
