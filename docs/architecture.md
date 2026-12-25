@@ -119,7 +119,7 @@
 
 - `Conn` 只管一条到 dispatch 的出站会话，不做 OTA 或诊断业务：状态机 DISCONNECTED → CONNECTING → HELLO_SENT → CONNECTED，传输失败、hello 超时进入 RECONNECT_WAIT，等 reconnectMs 后重连。传输、TLS 与设备证书、指令验签、时钟都来自 `Conn_PortType`，栈内不实现 TLS；项目用 Net 加 mbedTLS/OpenSSL 之类的后端对接。
 - 契约（dispatch `docs/contract.md`，版本 1）：消息是换行分帧的 JSON，每条带 `id`（随机十六进制）、`timestamp`（UTC ISO 8601）和 `type`；hello 带车辆标识、契约版本与软件清单，welcome 带心跳周期（覆盖本地配置）。事件一次只挂一条待确认，按心跳周期重发，重发 retryMax 次后回调 TIMEOUT。
-- 指令必须严格递增 `sequence` 且签名有效，签名对象是去掉 `signature` 成员后的原文；验签回调由项目接后端公钥（`KeyM` 信任锚），通过后 `type` 与 `payload` 原文交给 command 回调，由 Ota、远程会话各自解析。重连后 `lastSequence` 不清零，重放旧指令一律拒绝。
+- 指令必须严格递增 `sequence` 且签名有效，`signature` 必须是最后一个成员，签名对象是去掉结尾的 `signature` 成员后的原文（payload 里的 `signature` 成员，如 `download` 携带的清单签名，原样参与签名）；验签回调由项目接后端公钥（`KeyM` 信任锚），通过后 `type` 与 `payload` 原文交给 command 回调，由 Ota、远程会话各自解析。重连后 `lastSequence` 不清零，重放旧指令一律拒绝。
 
 ### Ota 软件更新
 
