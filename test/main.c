@@ -47,6 +47,7 @@ int main(void)
     (void)test_ota();
     (void)test_rdiag();
     (void)test_bridge();
+    (void)test_dds();
 #ifdef POWERTRAIN_HAVE_OPENSSL
     (void)test_crypto_vectors();
 #endif
