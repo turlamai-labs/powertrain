@@ -22,6 +22,10 @@
 
 #include "Sovd.h"
 
+/* glibc maps these to _Generic inlines; C99 wants the plain functions. */
+#undef strstr
+#undef strchr
+
 /** Path segments handled by the router. */
 #define SOVD_SEGMENT_MAX 6U
 
