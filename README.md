@@ -2,7 +2,7 @@
 
 Private, proprietary automotive SoC base software stack in C: execution management, service-oriented communication (SOME/IP and service discovery), inter-process communication, persistency, logging, diagnostics, cybersecurity (crypto, key management, secure boot, SecOC) and software update (OTA). Organized in the functional clusters and naming of the Adaptive Platform so that it can replace a commercial AP middleware module by module, without depending on an AUTOSAR tool chain. It is the companion of `chassis`, the Classic-Pattern stack for the MCUs of the same ECU.
 
-**Status: stage 0 (Core, Osal, Exec with host tests; the rest to come).** Nothing in here is production ready yet. See `docs/roadmap.md`.
+**Status: stage 1 with most of stages 2 to 4 in place (host tests on macOS and Linux; nothing ported to a target yet).** Nothing in here is production ready yet. See `docs/roadmap.md`.
 
 This is proprietary software. All rights are reserved by Ren Ji (ren.ji). No licence is granted by access to this repository; see `LICENSE.txt`.
 
@@ -15,6 +15,7 @@ This is proprietary software. All rights are reserved by Ren Ji (ren.ji). No lic
 | `src/osal/` | `Osal` interface and its ports (`posix` now, `freertos` to come) |
 | `src/exec/` | `Exec`: machine state and function group states |
 | `src/com/`, `src/service/`, `src/security/`, `src/update/`, `src/cloud/` | Communication, services (incl. SOVD and remote diagnostic sessions), cybersecurity, update (incl. the OTA client), backend connectivity (to come) |
+| `ports/` | Host and target ports (`ports/host/Bridge_Udp.c`, the UDP link to the MCU for bench tests) |
 | `test/` | Host unit tests; `test/config` is sample output of `machining` |
 | `tools/` | `check-headers.rkt`, the comment standard checker |
 | `docs/` | Coding standard, architecture, requirements, roadmap, agent rules |
@@ -26,7 +27,7 @@ This is proprietary software. All rights are reserved by Ren Ji (ren.ji). No lic
  ───────────────────────────────────────────────────────────────
  Ucm (OTA)  Crypto  SecOC  KeyM  SecBoot  Iam  IdsM
  E2E  Sched  TimeSync  Dm  Phm  Persistency  Log
- Sm  SomeIp  SomeIpSd  Ipc  Net
+ Sm  SomeIp  SomeIpSd  Ipc  Net  Bridge
  Exec  Sched  Core  Crc  Osal
  ───────────────────────────────────────────────────────────────
  Linux / QNX (POSIX), FreeRTOS on AM261x; lwIP as a source dependency

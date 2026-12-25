@@ -30,6 +30,7 @@
 5. `Dm`：SoC 侧 UDS over DoIP（会话、安全访问、读 DID、例程），并把指向 MCU 的诊断转发到 chassis 的 `Dcm` 客户端。
 6. `Sovd`：ISO 17978 车辆侧服务——REST/JSON over HTTPS 与 WebSocket，资源覆盖车辆、应用、故障、数据、配置、日志、更新；对 MCU 的请求经 `Dm` 转发。
 7. `E2E`：SOME/IP 报文的端到端保护（Profile 1、2、7）。
+8. `Bridge`：与 chassis `Bridge` 成对的 MCU–SoC 片间链路（#54）——统一信封（起点、版本、通道、长度、序号、时间戳、CRC32 IEEE 802.3）、静态路由表、逐字节重同步、可选 E2E 钩子；链路是 MCU 服务的 Sm 绑定，MCU 的请求交给本地绑定；UDP 参考传输；两仓以同一条黄金帧验证。已完成：`include/Bridge.h`、`src/com/Bridge.c`、`ports/host/Bridge_Udp.c`、`test/test_bridge.c`（11 个用例）、SRS_Bridge_00001–00011。
 
 ## 阶段 3：信息安全（与 chassis 同步）
 
