@@ -30,4 +30,5 @@
 - `Crc`：AUTOSAR CRC 库的五个例程（CRC-8 SAE J1850、CRC-8 H2F、CRC-16 CCITT-FALSE、CRC-32、CRC-32 P4），按位计算、可续算，公开校验值测试；Persistency 的记录校验改走它。
 - `E2E`：端到端保护——AUTOSAR Profile 1/2/4/5 的 Protect/Check（计数器、Data ID、CRC，状态 OK/OKSOMELOST/REPEATED/WRONGCRC/SYNCERR），与其他 AUTOSAR E2E 实现互通。
 - `Phm`：进程健康监控——Alive、Deadline、逻辑三类监督按检查点上报，首次违规调用反应回调并把实体置为 FAILED（之后检查点忽略），项目重启后 `Restart` 重新开始；状态与失败数可读。
+- `Dm`：SoC 侧诊断——UDS 服务器（会话、安全访问 seed/key 与锁定、读写 DID、例程控制、DTC 读取与清除、复位）经 DoIP 收发，DID/例程可按目标转发到 chassis 的 Dcm；S3 超时回默认会话。
 - 文档：架构（含与 `chassis` 的分工、信息安全的两半设计、SOVD 与 OTA 的完整链路、产品线划分）、路线（含信息安全、SOVD、更新与远程诊断阶段）、需求、agent 约定。
