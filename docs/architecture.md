@@ -162,7 +162,7 @@ Powertrain 是一套手写的车规 SoC 基础软件栈，覆盖运行管理、�
  更新与安全    Ucm（OTA 编排）  Crypto  KeyM  SecBoot  Iam  IdsM
  服务          Dm（UDS）  Sovd（车辆 API，ISO 17978）  Phm  Persistency  Log  TimeSync
  云端连接      Ota（OTA 客户端）  Connectivity（到后端的 TLS 通道）
- 通信          Sm（服务管理）  SomeIp  SomeIpSd  Ipc（本机 IPC）  Net
+ 通信          Sm（服务管理）  SomeIp  SomeIpSd  Ipc（本机 IPC）  Dds（DDS 绑定）  Net
  基础          Exec（运行管理）  Core（错误码）  Osal（操作系统抽象）
  ──────────────────────────────────────────────────────────────
  操作系统：Linux / QNX（POSIX），AM261x 的 FreeRTOS；lwIP 以源码依赖引入
@@ -179,7 +179,7 @@ src/
   safety/      E2E：端到端保护
   osal/        Osal 接口；osal/posix、osal/freertos 是两个移植
   exec/        Exec（运行管理：机器状态、功能组状态）、Sched（确定性调度）
-  com/         Sm、SomeIp、SomeIpSd、Ipc
+  com/         Sm、SomeIp、SomeIpSd、Ipc、Dds
   net/         Net（POSIX 后端在 net/posix）
   service/     Log、Persistency、Phm、Dm、Sovd、TimeSync
   security/    Crypto、SecOC、KeyM、SecBoot、Iam、IdsM
@@ -203,6 +203,7 @@ docs/          规范、架构、需求、路线、agent 约定
 | SomeIp / SomeIpSd | SOME/IP 绑定 | SOME/IP 序列化与反序列化、服务发现（offer/find/subscribe/eventgroup） | 不做 E2E 保护（另立模块） |
 | Ipc | Communication Management（本机绑定） | 同一 SoC 上进程间通信，共享内存加无锁队列 | 不跨 SoC |
 | Bridge | Communication Management（片间绑定） | 与 chassis 的 MCU 之间的成帧链路：统一信封、静态路由、逐字节重同步、可选 E2E 钩子；对上是 MCU 服务的 Sm 绑定 | 不做传输驱动（项目给写/读回调）、不做 E2E 与 SOME/IP 的适配（项目做） |
+| Dds | Communication Management（DDS 绑定） | `Sm` 的 RTPS 2.3 over UDP 绑定：静态发现、DATA/HEARTBEAT/ACKNACK/GAP、reliability/durability/deadline 子集、历史重传；对上是第三方参与者的 Sm 绑定 | 不做动态发现（SPDP/SEDP）、不做 IDL/XTYPES、不做小端、不做加密（项目用 IPsec/TLS 或商业 DDS） |
 | Net | — | TCP/UDP 套接字的固定池抽象：监听、接受（带等待上界）、连接超时、收发超时、poll 多路复用与回调登记 | 不重写 TCP/IP 协议栈（POSIX 走 BSD 套接字，芯片走 lwIP） |
 | Persistency | Persistency | 键值存储和文件存储，掉电安全 | 不做文件系统 |
 | Log | Logging | 分级日志，stdout、文件或网络输出 | 不做日志分析 |
@@ -313,6 +314,31 @@ CRC 用本仓的 `Crc_CalculateCRC32(data, len, 0xFFFFFFFF, 1)`（IEEE 802.3 变
 
 传输是两个回调：写回调发一帧，读回调由 `Bridge_MainFunction` 轮询；中断驱动的传输直接调用 `Bridge_Receive`。`ports/host/Bridge_Udp.c` 是开发主机上的参考传输（与 chassis 同名文件配对）：两端各绑一个 UDP 端口、向对端端口发数据报，供两仓在同一台主机上联调。
 
+## DDS 绑定（Dds）
+
+`Dds` 是 `Sm` 的第二个绑定：把 SOME/IP 绑定（`Ipc`，本机）和 `Bridge`（同一 ECU 内的 MCU）之外的第三方参与者接进来——他厂 SoC 上的 AP 应用、AP 里的 SOME/IP over DDS 实现、以及调试和记录工具。它实现 RTPS 2.3 over UDP（协议版本 2.3，PSM 为 UDP）的最小子集，负载是 `Sm` 序列化后的整条 SOME/IP 报文，对 `Dds` 不透明。与 `Bridge` 的分工：`Bridge` 负责同一 ECU 内的 MCU–SoC 片间链路（自定义信封，确定性、无发现）；`Dds` 负责与外部 DDS 参与者互通（标准 RTPS）。两者都是 `Sm` 绑定，一个代理注册在哪个绑定上，报文就走哪条路，可以并存。
+
+**范围（有意为之的最小子集）**
+
+| 项 | 实现 |
+|---|---|
+| 发现 | 静态：参与者、写者、读者和对端的 GUID、定位器都在配置里（machining 生成），没有 SPDP/SEDP，没有内置端点 |
+| 子消息 | DATA（0x15，无内联 QoS）、HEARTBEAT（0x07）、ACKNACK（0x06）、GAP（0x08）；其他子消息跳过 |
+| 编码 | 只写大端（标志 0x02）；小端子消息整条数据报计入 `Rejected` |
+| QoS | reliability（`BEST_EFFORT`/`RELIABLE`）、durability（`VOLATILE`/`TRANSIENT_LOCAL`）、deadline（读者） |
+| 类型 | 不做 IDL/XTYPES：负载是不透明的字节串，上限 `DDS_PAYLOAD_MAX` |
+
+**线上格式**（常量在 `Dds_Types.h`）：RTPS 头 20 字节（`"RTPS"`、版本 2/3、厂商 id `0x01 0x00`、12 字节 GUID 前缀）；子消息头 4 字节（种类、标志、长度）；DATA 内联 20 字节（extraFlags 0、octetsToInlineQoS 20、readerId 4、writerId 4、序号 8，高 32 位为 0）之后是负载。HEARTBEAT 体 28 字节（readerId、writerId、firstSN、lastSN、count），ACKNACK 体 28 字节（readerId、writerId、位图基号 8、位数 4、位图 4、count），GAP 体 32 字节（readerId、writerId、gapStart 8、位图基号 8、位数 4、位图 4）。序号从 1 起。
+
+**可靠性与历史**：可靠写者保留最近 `DDS_HISTORY_MAX` 条样例（`TRANSIENT_LOCAL` 写者同样保留，供晚加入的读者按 ACKNACK 索取）。可靠读者只维护“下一个期望序号”：序号小于期望值即重复（计入 `Duplicates`），等于期望值即交付并加一，大于期望值即出现缺口——丢弃该样例、计入 `Gaps`，并发 ACKNACK 向写者索取 `[expected..sn]`；读者不做乱序缓存。写者收到 ACKNACK 按位图从历史重传到 ACKNACK 来源的定位器（计入 `Retransmissions`）。写者每 `HeartbeatTicks` 次 `Dds_MainFunction` 向每个对端发 HEARTBEAT（first/last 为历史范围）；读者据此把过期的期望值推进到 first，并对 `[expected..last]` 发 ACKNACK。GAP 让读者把期望值直接推进到 gapStart。尽力而为读者收到什么交付什么，不发 ACKNACK。
+
+**时间**：读者的 `DeadlineTicks` 大于 0 时，自首个样例或心跳起对每个对端计时，连续 `DeadlineTicks` 次 `Dds_MainFunction` 没有该写者的 DATA 或 HEARTBEAT 即上报一次 `DDS_DEADLINE_MISSED`（来一条样例重新计时）。
+
+**Sm 绑定**：`Dds_BindingInit(binding, dds, writer)` 创建一个发送经指定写者的绑定（上下文是参与者内该写者的链接，一个参与者可有多个绑定）；读者侧把 `Dds_ForwardToBinding` 配成监听器、上下文为对应绑定，收到的样例就进入 `Sm_BindingReceive`。代理注册在绑定上即可请求应答，骨架注册在绑定上即可提供服务；一个绑定的请求与应答走同一个写者（样例负载是完整 SOME/IP 报文，Sm 按 requestId 分发）。
+
+**传输**是两个回调：写回调发一个数据报，读回调由 `Dds_MainFunction` 轮询（读到独立的接收缓冲，避免解析时被发送覆盖）；中断或 socket 线程驱动的传输直接调用 `Dds_Receive`。`ports/host/Dds_Udp.c` 是开发主机上的 UDP 参考传输。
+
+**与 AP 的互操作边界**：与 AP 的 DDS 实现互通要求对方接受静态配置的对端（无发现）和大端数据；需要完整发现、类型系统和 QoS 协商的项目应接入商业或开源 DDS 实现作为 `Sm` 的另一个绑定——本模块的接口（绑定 + 写者/读者配置）保持不变。
 ## 产品线与仓库划分
 
 | 仓库 | 语言 | 放什么 | 为什么单独一个仓 |
@@ -329,7 +355,7 @@ CRC 用本仓的 `Crc_CalculateCRC32(data, len, 0xFFFFFFFF, 1)`（IEEE 802.3 变
 
 | 层面 | chassis（MCU） | powertrain（SoC） |
 | --- | --- | --- |
-| 通信 | CAN、LIN、Eth 驱动，CanIf、LinIf、EthIf，PduR，Com，NM | SOME/IP、Sm、Ipc；TCP/IP 用 lwIP |
+| 通信 | CAN、LIN、Eth 驱动，CanIf、LinIf、EthIf，PduR，Com，NM | SOME/IP、Sm、Ipc、Dds（RTPS，与第三方互通）；TCP/IP 用 lwIP |
 | 诊断 | Dcm 服务端（UDS over CanTp / DoIP）和客户端 | Dm：SoC 侧 UDS over DoIP，转发到 MCU 的经 Dcm 客户端；Sovd 是对外的统一诊断入口 |
 | 刷写 | FBL：MCU 自己的刷写 | Ucm：解析软件包、验证签名、切换分区；MCU 的刷写由 Ucm 调 chassis 的 Dcm 客户端完成 |
 | 存储 | NvM、Fee | Persistency |

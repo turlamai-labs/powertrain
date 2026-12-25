@@ -50,6 +50,7 @@ add_library(powertrain_core STATIC
     src/service/Log.c
     src/com/Ipc.c
     src/com/Bridge.c
+    src/com/Dds.c
     src/com/SomeIp.c
     src/com/Sm.c
     src/com/SomeIpSd.c
