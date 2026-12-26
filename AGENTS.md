@@ -9,7 +9,7 @@
 - 阶段与顺序：`docs/roadmap.md`。
 - 需求条目：`docs/requirements.md`，代码里的 `@srs` 必须能在这里找到。
 - 与 CP 端的分工和联动：`docs/architecture.md` 的"产品线与仓库划分"一节，以及两仓的 issue 互链。
-- 配套配置工具：`turlamai/machining`（Racket，待建），生成 `<Module>_Cfg.h`、`<Module>_Cfg.c` 和服务接口代码。
+- 配套配置工具：`turlamai-labs/machining`（Racket，待建），生成 `<Module>_Cfg.h`、`<Module>_Cfg.c` 和服务接口代码。
 - 后端：`turlamai-labs/dispatch`（Racket，待建）——OTA 活动编排、远程诊断会话、软件包分发。车端 `Ota`、`Connectivity`、`Sovd` 的接口约定以 `docs/architecture.md` 的"SOVD、远程诊断与 OTA 的完整链路"为准。
 
 ## 硬性规则
